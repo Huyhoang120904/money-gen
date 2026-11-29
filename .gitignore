@@ -1,0 +1,51 @@
+# FastAPI / Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.coverage
+.coverage.*
+htmlcov/
+
+# Bun / Vite / TypeScript
+/frontend/node_modules/
+/frontend/dist/
+/frontend/dist-ssr/
+/frontend/.vite/
+/frontend/.vite-temp/
+/frontend/**/*.tsbuildinfo
+/frontend/*.local
+
+# Local environment files and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Local media, exports, and runtime settings
+/data/
+
+# Local PostgreSQL storage and backups
+/pgdata/
+/backups/postgres/
+
+# Runtime logs
+/logs/
+/backend/logs/
+/frontend/logs/
+*.log
+*.log.*
+
+# Local editor and OS files
+/.vscode/*
+!/.vscode/extensions.json
+/frontend/.vscode/*
+!/frontend/.vscode/extensions.json
+.idea/
+*.sw?
+.DS_Store
+Thumbs.db
+Desktop.ini
