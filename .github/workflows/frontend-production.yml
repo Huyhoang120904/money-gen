@@ -1,0 +1,212 @@
+name: Frontend Production
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - ".github/actions/setup-frontend/**"
+      - ".github/workflows/frontend-production.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - ".github/actions/setup-frontend/**"
+      - ".github/workflows/frontend-production.yml"
+  release:
+    types: [published]
+  workflow_dispatch:
+
+concurrency:
+  group: frontend-production-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  lint-format-typecheck:
+    name: Frontend Format, Lint & Typecheck
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up frontend environment
+        uses: ./.github/actions/setup-frontend
+
+      - name: Check formatting (Oxfmt)
+        id: format
+        run: bun run format:check
+
+      - name: Run linter (Oxlint --deny-warnings)
+        id: lint
+        run: bun run lint
+
+      - name: Run TypeScript typecheck (tsc -b --verbose)
+        id: typecheck
+        run: bun run typecheck
+
+      - name: Write format, lint & typecheck summary
+        if: always()
+        run: |
+          {
+            echo "### Frontend Production — Format, Lint & Typecheck"
+            echo "| Step | Status |"
+            echo "| --- | --- |"
+            echo "| Oxfmt check | \`${{ steps.format.outcome }}\` |"
+            echo "| Oxlint check | \`${{ steps.lint.outcome }}\` |"
+            echo "| TypeScript typecheck | \`${{ steps.typecheck.outcome }}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  unit-tests:
+    name: Frontend Unit Tests
+    runs-on: ubuntu-latest
+    needs: lint-format-typecheck
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up frontend environment
+        uses: ./.github/actions/setup-frontend
+
+      - name: Run unit tests (bun test)
+        id: test
+        run: bun run test
+
+      - name: Write unit test summary
+        if: always()
+        run: |
+          {
+            echo "### Frontend Production — Unit Tests"
+            echo "- \`bun run test\`: \`${{ steps.test.outcome }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  build-verify:
+    name: Frontend Production Build Verification
+    runs-on: ubuntu-latest
+    needs: unit-tests
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up frontend environment
+        uses: ./.github/actions/setup-frontend
+
+      - name: Build production Vite bundle
+        id: build
+        env:
+          VITE_APP_ENV: production
+          VITE_API_BASE_URL: /api
+        run: bun run build:production
+
+      - name: Inspect dist output files & sizes
+        id: inspect_dist
+        run: |
+          ls -lh dist
+          ls -lh dist/assets
+          FILE_COUNT=$(find dist -type f | wc -l)
+          echo "Built dist files: $FILE_COUNT"
+          echo "file_count=$FILE_COUNT" >> "$GITHUB_OUTPUT"
+
+      - name: Write build verification summary
+        if: always()
+        run: |
+          {
+            echo "### Frontend Production — Build Verification"
+            echo "- \`bun run build:production\`: \`${{ steps.build.outcome }}\`"
+            echo "- Output files in \`dist/\`: \`${{ steps.inspect_dist.outputs.file_count }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  package-production:
+    name: Package Production Frontend
+    runs-on: ubuntu-latest
+    needs: build-verify
+    if: github.event_name != 'pull_request'
+    environment: production
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up frontend environment
+        uses: ./.github/actions/setup-frontend
+
+      - name: Build production bundle
+        id: build
+        env:
+          VITE_APP_ENV: production
+          VITE_API_BASE_URL: /api
+        run: bun run build:production
+
+      - name: Create production frontend archive
+        id: archive
+        working-directory: .
+        run: |
+          mkdir -p artifacts
+          tar -czf artifacts/dubbing-v2-frontend-production.tar.gz -C frontend dist
+          FILE_COUNT=$(tar -tzf artifacts/dubbing-v2-frontend-production.tar.gz | wc -l)
+          echo "Archived entries: $FILE_COUNT"
+          echo "file_count=$FILE_COUNT" >> "$GITHUB_OUTPUT"
+
+      - name: Inspect archive size & SHA-256 checksum
+        id: checksum
+        working-directory: .
+        run: |
+          ls -lh artifacts/dubbing-v2-frontend-production.tar.gz
+          SHA256=$(sha256sum artifacts/dubbing-v2-frontend-production.tar.gz | awk '{print $1}')
+          echo "SHA-256: $SHA256"
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+
+      - name: Upload production frontend artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-production-dist
+          path: artifacts/dubbing-v2-frontend-production.tar.gz
+          retention-days: 30
+
+      - name: Write production package summary
+        if: always()
+        run: |
+          {
+            echo "### Frontend Production — Package Summary"
+            echo "- Build: \`${{ steps.build.outcome }}\`"
+            echo "- Archive entries: \`${{ steps.archive.outputs.file_count }}\`"
+            echo "- SHA-256: \`${{ steps.checksum.outputs.sha256 }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  attach-release:
+    name: Attach Frontend Bundle to Release
+    runs-on: ubuntu-latest
+    needs: package-production
+    if: github.event_name == 'release'
+    permissions:
+      contents: write
+    steps:
+      - name: Download production frontend artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-production-dist
+          path: release-artifacts
+
+      - name: List downloaded release files
+        run: ls -lh release-artifacts
+
+      - name: Upload bundle to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${{ github.event.release.tag_name }}" \
+            release-artifacts/dubbing-v2-frontend-production.tar.gz \
+            --clobber

@@ -1,0 +1,289 @@
+name: Backend Staging
+
+on:
+  push:
+    branches: [develop, staging]
+    paths:
+      - "backend/**"
+      - ".github/actions/setup-backend/**"
+      - ".github/workflows/backend-staging.yml"
+  pull_request:
+    branches: [develop, staging]
+    paths:
+      - "backend/**"
+      - ".github/actions/setup-backend/**"
+      - ".github/workflows/backend-staging.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: backend-staging-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-typecheck:
+    name: Backend Lint & Typecheck
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up backend environment
+        uses: ./.github/actions/setup-backend
+
+      - name: List Python files in scope
+        id: files
+        run: |
+          FILE_COUNT=$(uv run ruff check --show-files . | wc -l)
+          echo "Python files checked: $FILE_COUNT"
+          echo "file_count=$FILE_COUNT" >> "$GITHUB_OUTPUT"
+
+      - name: Run Ruff lint
+        id: ruff_lint
+        run: uv run ruff check --output-format=full .
+
+      - name: Run Ruff format check
+        id: ruff_format
+        run: uv run ruff format --check --diff .
+
+      - name: Run Mypy typecheck (app, tests, alembic)
+        id: mypy
+        run: uv run mypy --show-error-codes --pretty app tests alembic
+
+      - name: Write lint & typecheck summary
+        if: always()
+        run: |
+          {
+            echo "### Backend Staging — Lint & Typecheck"
+            echo "| Step | Status |"
+            echo "| --- | --- |"
+            echo "| Files in scope | ${{ steps.files.outputs.file_count }} files |"
+            echo "| Ruff lint | \`${{ steps.ruff_lint.outcome }}\` |"
+            echo "| Ruff format | \`${{ steps.ruff_format.outcome }}\` |"
+            echo "| Mypy typecheck | \`${{ steps.mypy.outcome }}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  unit-tests:
+    name: Backend Unit Tests
+    runs-on: ubuntu-latest
+    needs: lint-and-typecheck
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up backend environment
+        uses: ./.github/actions/setup-backend
+
+      - name: Run unit test suite (-m unit)
+        id: unit
+        run: uv run pytest -m unit -vv -rA
+
+      - name: Write unit test summary
+        if: always()
+        run: |
+          {
+            echo "### Backend Staging — Unit Tests"
+            echo "- \`pytest -m unit\`: \`${{ steps.unit.outcome }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  layered-tests-sqlite:
+    name: Backend Layered Tests (SQLite Async)
+    runs-on: ubuntu-latest
+    needs: unit-tests
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up backend environment
+        uses: ./.github/actions/setup-backend
+
+      - name: Run repository layer tests (SQLite)
+        id: repo_sqlite
+        run: uv run pytest -m repository -vv -rA
+
+      - name: Run service layer tests (SQLite)
+        id: service_sqlite
+        run: uv run pytest -m service -vv -rA
+
+      - name: Run API layer tests (ASGI + SQLite)
+        id: api_sqlite
+        run: uv run pytest -m api -vv -rA
+
+      - name: Write SQLite layered test summary
+        if: always()
+        run: |
+          {
+            echo "### Backend Staging — Layered Tests (SQLite Async)"
+            echo "| Layer | Status |"
+            echo "| --- | --- |"
+            echo "| Repository | \`${{ steps.repo_sqlite.outcome }}\` |"
+            echo "| Service | \`${{ steps.service_sqlite.outcome }}\` |"
+            echo "| API | \`${{ steps.api_sqlite.outcome }}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  layered-tests-postgres:
+    name: Backend Layered Tests (PostgreSQL 16)
+    runs-on: ubuntu-latest
+    needs: unit-tests
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: dubbing_v2_staging_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d dubbing_v2_staging_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      TEST_DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/dubbing_v2_staging_test
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/dubbing_v2_staging_test
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up backend environment
+        uses: ./.github/actions/setup-backend
+
+      - name: Check PostgreSQL 16 connectivity & version
+        id: pg_ping
+        run: |
+          uv run python -c "
+          import asyncio, asyncpg, os
+          async def main():
+              conn = await asyncpg.connect(os.environ['TEST_DATABASE_URL'].replace('+asyncpg', ''))
+              print(await conn.fetchval('SELECT version()'))
+              await conn.close()
+          asyncio.run(main())
+          "
+
+      - name: Verify Alembic heads
+        id: alembic
+        run: uv run alembic heads
+
+      - name: Run repository layer tests (PostgreSQL 16)
+        id: repo_pg
+        run: uv run pytest -m repository -vv -rA
+
+      - name: Run service layer tests (PostgreSQL 16)
+        id: service_pg
+        run: uv run pytest -m service -vv -rA
+
+      - name: Run API layer tests (ASGI + PostgreSQL 16)
+        id: api_pg
+        run: uv run pytest -m api -vv -rA
+
+      - name: Write PostgreSQL layered test summary
+        if: always()
+        run: |
+          {
+            echo "### Backend Staging — Layered Tests (PostgreSQL 16)"
+            echo "| Check | Status |"
+            echo "| --- | --- |"
+            echo "| PostgreSQL ping | \`${{ steps.pg_ping.outcome }}\` |"
+            echo "| Alembic heads | \`${{ steps.alembic.outcome }}\` |"
+            echo "| Repository | \`${{ steps.repo_pg.outcome }}\` |"
+            echo "| Service | \`${{ steps.service_pg.outcome }}\` |"
+            echo "| API | \`${{ steps.api_pg.outcome }}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  package-staging:
+    name: Package Staging Backend
+    runs-on: ubuntu-latest
+    needs: [layered-tests-sqlite, layered-tests-postgres]
+    if: github.event_name != 'pull_request'
+    environment: staging
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up production backend runtime
+        uses: ./.github/actions/setup-backend
+        with:
+          no-dev: "true"
+
+      - name: Smoke test FastAPI startup & /api/health (staging)
+        id: smoke
+        env:
+          APP_ENV: staging
+        run: |
+          uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+          for i in $(seq 1 20); do
+            RESPONSE=$(curl -sf http://127.0.0.1:8000/api/health || true)
+            if echo "$RESPONSE" | grep -Eq '"environment":[[:space:]]*"staging"'; then
+              echo "Health response: $RESPONSE"
+              echo "health_json=$RESPONSE" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 0.5
+          done
+          echo "Staging smoke test failed" >&2
+          exit 1
+
+      - name: Create staging backend archive
+        id: archive
+        working-directory: .
+        run: |
+          mkdir -p artifacts
+          tar -czf artifacts/dubbing-v2-backend-staging.tar.gz \
+            --exclude='backend/.venv' \
+            --exclude='backend/.pytest_cache' \
+            --exclude='backend/.mypy_cache' \
+            --exclude='backend/.ruff_cache' \
+            --exclude='__pycache__' \
+            --exclude='*.pyc' \
+            --exclude='backend/tests' \
+            --exclude='backend/.env' \
+            backend
+          FILE_COUNT=$(tar -tzf artifacts/dubbing-v2-backend-staging.tar.gz | wc -l)
+          echo "Archived entries: $FILE_COUNT"
+          echo "file_count=$FILE_COUNT" >> "$GITHUB_OUTPUT"
+
+      - name: Inspect archive size & SHA-256 checksum
+        id: checksum
+        working-directory: .
+        run: |
+          ls -lh artifacts/dubbing-v2-backend-staging.tar.gz
+          SHA256=$(sha256sum artifacts/dubbing-v2-backend-staging.tar.gz | awk '{print $1}')
+          echo "SHA-256: $SHA256"
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+
+      - name: Upload staging backend artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-staging-bundle
+          path: artifacts/dubbing-v2-backend-staging.tar.gz
+          retention-days: 7
+
+      - name: Write staging package summary
+        if: always()
+        run: |
+          {
+            echo "### Backend Staging — Package Summary"
+            echo "- Smoke test: \`${{ steps.smoke.outcome }}\` (\`${{ steps.smoke.outputs.health_json }}\`)"
+            echo "- Archive entries: \`${{ steps.archive.outputs.file_count }}\`"
+            echo "- SHA-256: \`${{ steps.checksum.outputs.sha256 }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

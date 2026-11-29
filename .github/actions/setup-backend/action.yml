@@ -1,0 +1,40 @@
+name: Setup Backend
+description: Set up Python, uv cache, and install backend dependencies
+
+inputs:
+  python-version:
+    description: Python version to install via uv
+    required: false
+    default: "3.12"
+  no-dev:
+    description: Install production dependencies only
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Set up uv and Python
+      uses: astral-sh/setup-uv@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+        enable-cache: true
+        cache-dependency-glob: "backend/uv.lock"
+
+    - name: Install backend dependencies
+      shell: bash
+      working-directory: backend
+      run: |
+        if [ "${{ inputs.no-dev }}" = "true" ]; then
+          uv sync --frozen --no-dev
+        else
+          uv sync --frozen
+        fi
+
+    - name: Show backend runtime & package versions
+      shell: bash
+      working-directory: backend
+      run: |
+        uv --version
+        uv run python --version
+        uv pip list
