@@ -16,6 +16,7 @@ import { Link, useOutletContext } from "react-router";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PageReveal } from "@/components/ui/motion-primitives";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast-context";
 import { EnqueueJobDialog } from "@/features/jobs";
@@ -100,7 +101,7 @@ export function ProjectMediaTab() {
   const totalPages = mediaQuery.data?.total_pages ?? 0;
 
   return (
-    <div className="space-y-4">
+    <PageReveal className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="relative min-w-56 flex-1 sm:max-w-xs">
           <Search
@@ -311,6 +312,6 @@ export function ProjectMediaTab() {
         initialMediaId={enqueueMediaId}
         onClose={() => setEnqueueOpen(false)}
       />
-    </div>
+    </PageReveal>
   );
 }

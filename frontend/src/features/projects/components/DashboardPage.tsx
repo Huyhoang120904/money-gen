@@ -8,12 +8,14 @@ import {
   Plus,
   Search,
 } from "lucide-react";
+import { motion } from "motion/react";
 import { useNavigate, useSearchParams } from "react-router";
 
 import { StudioShell } from "@/components/layout/StudioShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { isApiError } from "@/lib/api";
+import { STUDIO_EASE_OUT, STUDIO_SPRING, staggerDelay } from "@/lib/motion";
 import type { Project } from "@/services/projects";
 import { useCreateProject, useProjectsList, useUpdateProject } from "../hooks";
 import type { CreateProjectWithStarterInput } from "../types";
@@ -170,11 +172,18 @@ export function DashboardPage() {
                   onClick={() => updateQueryParams({ archived: false, page: 1 })}
                   className={
                     !archived
-                      ? "rounded-md bg-card px-3 text-xs font-semibold text-foreground"
-                      : "rounded-md px-3 text-xs font-medium text-muted-foreground hover:text-foreground"
+                      ? "relative rounded-md px-3 text-xs font-semibold text-foreground"
+                      : "relative rounded-md px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
                   }
                 >
-                  Hoạt động
+                  {!archived && (
+                    <motion.span
+                      layoutId="dashboard-archive-pill"
+                      transition={STUDIO_SPRING}
+                      className="pointer-events-none absolute inset-0 rounded-md bg-card"
+                    />
+                  )}
+                  <span className="relative z-10">Hoạt động</span>
                 </button>
                 <button
                   type="button"
@@ -182,12 +191,21 @@ export function DashboardPage() {
                   onClick={() => updateQueryParams({ archived: true, page: 1 })}
                   className={
                     archived
-                      ? "inline-flex items-center gap-1.5 rounded-md bg-card px-3 text-xs font-semibold text-foreground"
-                      : "inline-flex items-center gap-1.5 rounded-md px-3 text-xs font-medium text-muted-foreground hover:text-foreground"
+                      ? "relative inline-flex items-center gap-1.5 rounded-md px-3 text-xs font-semibold text-foreground"
+                      : "relative inline-flex items-center gap-1.5 rounded-md px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
                   }
                 >
-                  <Archive className="size-3.5" />
-                  Lưu trữ
+                  {archived && (
+                    <motion.span
+                      layoutId="dashboard-archive-pill"
+                      transition={STUDIO_SPRING}
+                      className="pointer-events-none absolute inset-0 rounded-md bg-card"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    <Archive className="size-3.5" />
+                    Lưu trữ
+                  </span>
                 </button>
               </div>
             </div>
@@ -242,19 +260,30 @@ export function DashboardPage() {
 
           {projectsQuery.isSuccess && items.length > 0 && (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {items.map((project) => (
-                <ProjectCard
+              {items.map((project, index) => (
+                <motion.div
                   key={project.id}
-                  project={project}
-                  busy={updateProject.isPending}
-                  onEdit={openEditDialog}
-                  onToggleArchive={(target) =>
-                    updateProject.mutate({
-                      id: target.id,
-                      changes: { archived: !target.archived_at },
-                    })
-                  }
-                />
+                  layout="position"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: 0.2,
+                    delay: staggerDelay(index),
+                    ease: STUDIO_EASE_OUT,
+                  }}
+                >
+                  <ProjectCard
+                    project={project}
+                    busy={updateProject.isPending}
+                    onEdit={openEditDialog}
+                    onToggleArchive={(target) =>
+                      updateProject.mutate({
+                        id: target.id,
+                        changes: { archived: !target.archived_at },
+                      })
+                    }
+                  />
+                </motion.div>
               ))}
             </div>
           )}

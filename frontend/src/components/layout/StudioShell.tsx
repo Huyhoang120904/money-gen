@@ -20,14 +20,17 @@ import {
   X,
 } from "lucide-react";
 import { Link, NavLink, useLocation, useNavigate, useParams } from "react-router";
+import { AnimatePresence, motion } from "motion/react";
 
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Button } from "@/components/ui/button";
+import { PageReveal } from "@/components/ui/motion-primitives";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useHealthStatus } from "@/features/health/hooks";
 import { ProjectDialog } from "@/features/projects/components/ProjectDialog";
 import { useCreateProject, useProjectsList } from "@/features/projects/hooks/use-projects";
 import type { CreateProjectWithStarterInput } from "@/features/projects/types";
+import { STUDIO_EXIT, STUDIO_FAST, STUDIO_SPRING } from "@/lib/motion";
 import { useTheme } from "@/lib/theme/theme-context";
 import { cn } from "@/lib/utils";
 
@@ -163,10 +166,10 @@ export function StudioShell({ breadcrumbs = [], children }: StudioShellProps) {
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     cn(
-      "group flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors",
+      "group relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors",
       isActive
-        ? "bg-accent text-accent-foreground border border-[var(--studio-accent-border)]"
-        : "text-muted-foreground hover:bg-[var(--studio-surface-hover)] hover:text-foreground border border-transparent",
+        ? "text-accent-foreground"
+        : "text-muted-foreground hover:bg-[var(--studio-surface-hover)] hover:text-foreground",
       collapsed && "lg:justify-center lg:px-0",
     );
 
@@ -248,12 +251,38 @@ export function StudioShell({ breadcrumbs = [], children }: StudioShellProps) {
           </p>
           <nav aria-label="Điều hướng chính" className="grid gap-1">
             <NavLink to="/" end className={navLinkClass} title="Tổng quan">
-              <Home className="size-4 shrink-0" />
-              <span className={cn(collapsed && "lg:hidden")}>Tổng quan</span>
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <motion.span
+                      layoutId="studio-sidebar-main-pill"
+                      transition={STUDIO_SPRING}
+                      className="pointer-events-none absolute inset-0 rounded-lg border border-[var(--studio-accent-border)] bg-accent"
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-3">
+                    <Home className="size-4 shrink-0" />
+                    <span className={cn(collapsed && "lg:hidden")}>Tổng quan</span>
+                  </span>
+                </>
+              )}
             </NavLink>
             <NavLink to="/settings" className={navLinkClass} title="Cài đặt">
-              <Settings2 className="size-4 shrink-0" />
-              <span className={cn(collapsed && "lg:hidden")}>Cài đặt</span>
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <motion.span
+                      layoutId="studio-sidebar-main-pill"
+                      transition={STUDIO_SPRING}
+                      className="pointer-events-none absolute inset-0 rounded-lg border border-[var(--studio-accent-border)] bg-accent"
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-3">
+                    <Settings2 className="size-4 shrink-0" />
+                    <span className={cn(collapsed && "lg:hidden")}>Cài đặt</span>
+                  </span>
+                </>
+              )}
             </NavLink>
           </nav>
         </div>
@@ -275,24 +304,63 @@ export function StudioShell({ breadcrumbs = [], children }: StudioShellProps) {
                 className={navLinkClass}
                 title="Media"
               >
-                <Film className="size-4 shrink-0" />
-                <span className={cn(collapsed && "lg:hidden")}>Media & Nguồn</span>
+                {({ isActive }) => (
+                  <>
+                    {isActive && (
+                      <motion.span
+                        layoutId="studio-sidebar-project-pill"
+                        transition={STUDIO_SPRING}
+                        className="pointer-events-none absolute inset-0 rounded-lg border border-[var(--studio-accent-border)] bg-accent"
+                      />
+                    )}
+                    <span className="relative z-10 flex items-center gap-3">
+                      <Film className="size-4 shrink-0" />
+                      <span className={cn(collapsed && "lg:hidden")}>Media & Nguồn</span>
+                    </span>
+                  </>
+                )}
               </NavLink>
               <NavLink
                 to={`/projects/${encodeURIComponent(projectId)}/profiles`}
                 className={navLinkClass}
                 title="Profiles"
               >
-                <Layers className="size-4 shrink-0" />
-                <span className={cn(collapsed && "lg:hidden")}>Profiles xử lý</span>
+                {({ isActive }) => (
+                  <>
+                    {isActive && (
+                      <motion.span
+                        layoutId="studio-sidebar-project-pill"
+                        transition={STUDIO_SPRING}
+                        className="pointer-events-none absolute inset-0 rounded-lg border border-[var(--studio-accent-border)] bg-accent"
+                      />
+                    )}
+                    <span className="relative z-10 flex items-center gap-3">
+                      <Layers className="size-4 shrink-0" />
+                      <span className={cn(collapsed && "lg:hidden")}>Profiles xử lý</span>
+                    </span>
+                  </>
+                )}
               </NavLink>
               <NavLink
                 to={`/projects/${encodeURIComponent(projectId)}/jobs`}
                 className={navLinkClass}
                 title="Jobs"
               >
-                <ListChecks className="size-4 shrink-0" />
-                <span className={cn(collapsed && "lg:hidden")}>Hàng đợi Jobs</span>
+                {({ isActive }) => (
+                  <>
+                    {isActive && (
+                      <motion.span
+                        layoutId="studio-sidebar-project-pill"
+                        transition={STUDIO_SPRING}
+                        className="pointer-events-none absolute inset-0 rounded-lg border border-[var(--studio-accent-border)] bg-accent"
+                      />
+                    )}
+                    <span className="relative z-10 flex items-center gap-3">
+                      <ListChecks className="size-4 shrink-0" />
+                      <span className={cn(collapsed && "lg:hidden")}>Hàng đợi Jobs</span>
+                    </span>
+                  </>
+                )}
               </NavLink>
             </nav>
           </div>
@@ -441,13 +509,18 @@ export function StudioShell({ breadcrumbs = [], children }: StudioShellProps) {
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* Mobile Drawer Backdrop */}
-      {mobileOpen && (
-        <div
-          aria-hidden="true"
-          onClick={() => setMobileOpenedPath(null)}
-          className="fixed inset-0 z-30 bg-[var(--studio-backdrop)] lg:hidden"
-        />
-      )}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            aria-hidden="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, transition: STUDIO_FAST }}
+            exit={{ opacity: 0, transition: STUDIO_EXIT }}
+            onClick={() => setMobileOpenedPath(null)}
+            className="fixed inset-0 z-30 bg-[var(--studio-backdrop)] lg:hidden"
+          />
+        )}
+      </AnimatePresence>
 
       {/* Sidebar */}
       <aside
@@ -563,7 +636,7 @@ export function StudioShell({ breadcrumbs = [], children }: StudioShellProps) {
         </header>
 
         <main className="mx-auto w-full max-w-[var(--studio-content-max-width)] px-4 py-6 sm:px-8 sm:py-8">
-          {children}
+          <PageReveal key={location.pathname}>{children}</PageReveal>
         </main>
       </div>
 

@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useOutletContext } from "react-router";
 
 import { Button } from "@/components/ui/button";
+import { PageReveal } from "@/components/ui/motion-primitives";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast-context";
 import { mediaService } from "@/services/media";
@@ -99,7 +100,7 @@ export function ProjectJobsTab() {
   const totalPages = jobsQuery.data?.total_pages ?? 0;
 
   return (
-    <div className="space-y-4">
+    <PageReveal className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <select
@@ -264,6 +265,6 @@ export function ProjectJobsTab() {
         mediaItems={mediaList}
         onClose={() => setEnqueueOpen(false)}
       />
-    </div>
+    </PageReveal>
   );
 }

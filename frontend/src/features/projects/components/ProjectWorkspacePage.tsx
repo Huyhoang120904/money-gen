@@ -10,11 +10,13 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { Link, NavLink, Outlet, useParams } from "react-router";
+import { motion } from "motion/react";
 
 import { StudioShell } from "@/components/layout/StudioShell";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { isApiError } from "@/lib/api";
+import { STUDIO_SPRING } from "@/lib/motion";
 import type { ProjectInput } from "@/services/projects";
 import { cn } from "@/lib/utils";
 import { useProjectDetail, useUpdateProject } from "../hooks";
@@ -89,10 +91,8 @@ export function ProjectWorkspacePage() {
 
   const tabClass = ({ isActive }: { isActive: boolean }) =>
     cn(
-      "inline-flex h-10 items-center gap-2 border-b-2 px-4 text-sm font-medium transition-colors",
-      isActive
-        ? "border-primary text-foreground"
-        : "border-transparent text-muted-foreground hover:text-foreground",
+      "relative inline-flex h-10 items-center gap-2 px-4 text-sm font-medium transition-colors",
+      isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground",
     );
 
   return (
@@ -196,16 +196,49 @@ export function ProjectWorkspacePage() {
         <div className="border-b border-border">
           <nav aria-label="Phân khu project" className="-mb-px flex flex-wrap gap-1">
             <NavLink to="media" className={tabClass}>
-              <Film className="size-4" />
-              Media &amp; Nguồn
+              {({ isActive }) => (
+                <>
+                  <Film className="size-4" />
+                  <span>Media &amp; Nguồn</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="workspace-tab-indicator"
+                      transition={STUDIO_SPRING}
+                      className="absolute right-1 bottom-0 left-1 h-0.5 rounded-full bg-primary"
+                    />
+                  )}
+                </>
+              )}
             </NavLink>
             <NavLink to="profiles" className={tabClass}>
-              <Layers className="size-4" />
-              Profiles xử lý
+              {({ isActive }) => (
+                <>
+                  <Layers className="size-4" />
+                  <span>Profiles xử lý</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="workspace-tab-indicator"
+                      transition={STUDIO_SPRING}
+                      className="absolute right-1 bottom-0 left-1 h-0.5 rounded-full bg-primary"
+                    />
+                  )}
+                </>
+              )}
             </NavLink>
             <NavLink to="jobs" className={tabClass}>
-              <ListChecks className="size-4" />
-              Hàng đợi Jobs
+              {({ isActive }) => (
+                <>
+                  <ListChecks className="size-4" />
+                  <span>Hàng đợi Jobs</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="workspace-tab-indicator"
+                      transition={STUDIO_SPRING}
+                      className="absolute right-1 bottom-0 left-1 h-0.5 rounded-full bg-primary"
+                    />
+                  )}
+                </>
+              )}
             </NavLink>
           </nav>
         </div>

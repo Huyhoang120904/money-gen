@@ -1,16 +1,19 @@
 import { useState, type FormEvent } from "react";
 import { Archive, Layers, LoaderCircle, Pencil, Plus, RotateCcw, Star } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { motion } from "motion/react";
 import { useOutletContext } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { StudioDrawer } from "@/components/ui/drawer";
 import { Input } from "@/components/ui/input";
+import { PageReveal } from "@/components/ui/motion-primitives";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast-context";
 import { PROJECT_QUERY_KEYS, type ProjectWorkspaceOutletContext } from "@/features/projects";
 import { isApiError } from "@/lib/api";
 import { formatShortDateVi } from "@/lib/format";
+import { STUDIO_SPRING } from "@/lib/motion";
 import {
   profilesService,
   type ProcessingMode,
@@ -250,34 +253,48 @@ export function ProjectProfilesTab() {
   const items = profilesQuery.data ?? [];
 
   return (
-    <div className="space-y-4">
+    <PageReveal className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+        <div className="inline-flex h-9 rounded-lg border border-border bg-[var(--studio-surface-inset)] p-0.5">
           <button
             type="button"
             aria-pressed={!showArchived}
             onClick={() => setShowArchived(false)}
             className={cn(
-              "h-8 rounded-lg border px-3 text-xs font-medium transition-colors",
+              "relative rounded-md px-3 text-xs transition-colors",
               !showArchived
-                ? "border-[var(--studio-accent-border)] bg-accent text-accent-foreground"
-                : "border-border bg-card text-muted-foreground hover:text-foreground",
+                ? "font-semibold text-foreground"
+                : "font-medium text-muted-foreground hover:text-foreground",
             )}
           >
-            Đang dùng
+            {!showArchived && (
+              <motion.span
+                layoutId="profiles-archive-pill"
+                transition={STUDIO_SPRING}
+                className="pointer-events-none absolute inset-0 rounded-md bg-card"
+              />
+            )}
+            <span className="relative z-10">Đang dùng</span>
           </button>
           <button
             type="button"
             aria-pressed={showArchived}
             onClick={() => setShowArchived(true)}
             className={cn(
-              "h-8 rounded-lg border px-3 text-xs font-medium transition-colors",
+              "relative rounded-md px-3 text-xs transition-colors",
               showArchived
-                ? "border-[var(--studio-accent-border)] bg-accent text-accent-foreground"
-                : "border-border bg-card text-muted-foreground hover:text-foreground",
+                ? "font-semibold text-foreground"
+                : "font-medium text-muted-foreground hover:text-foreground",
             )}
           >
-            Đã lưu trữ
+            {showArchived && (
+              <motion.span
+                layoutId="profiles-archive-pill"
+                transition={STUDIO_SPRING}
+                className="pointer-events-none absolute inset-0 rounded-md bg-card"
+              />
+            )}
+            <span className="relative z-10">Đã lưu trữ</span>
           </button>
         </div>
 
@@ -432,6 +449,6 @@ export function ProjectProfilesTab() {
           }
         }}
       />
-    </div>
+    </PageReveal>
   );
 }

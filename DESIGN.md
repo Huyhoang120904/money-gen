@@ -212,8 +212,10 @@ The studio uses disciplined rectangular softness tailored for developer-grade co
 - **Sidebar Rail:** Fixed `256px` expanded / `72px` icon-only rail (`#0f0f12`) housing active route links (Dashboard, dynamic active Project sub-tabs when inside `/projects/:id/*`, Settings), collapsible toggle (`Ctrl+B`), and a live `/api/health` card at the footer displaying real-time Backend + PostgreSQL status (`PostgreSQL Sẵn sàng`, `DB Mất kết nối`, or `API Ngoại tuyến`) with manual refresh button.
 - **Topbar:** `60px` translucent frosted header (`backdrop-blur`) showing clickable breadcrumb trail, keyboard shortcut badge (`Ctrl+K`), and Light/Dark theme switch.
 
-### Dialogs & Telemetry Badge
-- Accessible `@base-ui/react/dialog` modals handle Create/Edit Project, Add/Edit Media, Scan Input Directory, Manage Speakers, Create/Edit Profile, and Enqueue Job with full Escape dismissal, focus trapping, and clean `16px` radius framing (`--studio-shadow-dialog`).
+### Drawers, Full Pages & Motion
+- **Slide-Over Drawers (`StudioDrawer`):** Compact forms (`Create/Edit Project`, `Add/Edit Media`, `Create/Edit Profile`, `Enqueue Job`) use a pinned-footer right slide-over drawer (`max-w-[480px]`, `240ms cubic-bezier(0.16, 1, 0.3, 1)` enter / `170ms cubic-bezier(0.4, 0, 1, 1)` fast exit on GPU `translate3d`) built on `@base-ui/react/dialog`.
+- **Full-Page Escalation (`MediaSpeakersPage`):** Unbounded or filterable registries that can outgrow drawer width route to dedicated full pages (`/projects/:projectId/media/:mediaId/speakers`) with sticky action sidebars and breadcrumb navigation back to context.
+- **Precision Studio Motion & Reduced Motion:** Active route pills (`StudioShell`), workspace tabs, filter switches, toast pop-in/out, Hero collapse/expand morph, and child-carried card hover lifts (`-1px`) run via shared `motion/react` tokens (`STUDIO_SPRING` without bounce). Ambient Hero waveforms animate only when visible in viewport and tab is active on hover or during live jobs; `@media (prefers-reduced-motion: reduce)` eliminates spatial transforms while retaining legible `120ms` opacity/border feedback.
 
 ## Do's and Don'ts
 
