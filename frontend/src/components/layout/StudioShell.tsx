@@ -1,7 +1,7 @@
+import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ChevronRight,
-  Clapperboard,
   Film,
   FolderPlus,
   Home,
@@ -26,14 +26,16 @@ import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from "reac
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { PageReveal } from "@/components/ui/motion-primitives";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useHealthStatus } from "@/features/health/hooks";
 import { ProjectDialog } from "@/features/projects/components/ProjectDialog";
 import { useCreateProject, useProjectsList } from "@/features/projects/hooks/use-projects";
+import { projectDetailQueryOptions } from "@/features/projects/queries";
 import type { CreateProjectWithStarterInput } from "@/features/projects/types";
 import { STUDIO_FAST, STUDIO_SPRING } from "@/lib/motion";
 import { useTheme } from "@/lib/theme/theme-context";
 import { cn } from "@/lib/utils";
+import { SidebarProjectSwitcher } from "./SidebarProjectSwitcher";
+import { resolveProjectSwitchPath } from "./sidebar-project-switcher";
 import { type BreadcrumbSegment, StudioBreadcrumbContext } from "./studio-breadcrumbs";
 
 const SIDEBAR_STORAGE_KEY = "dubbing-studio-sidebar-collapsed";
@@ -55,6 +57,7 @@ export function StudioLayout() {
   const [mobileOpenedPath, setMobileOpenedPath] = useState<string | null>(null);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [createSession, setCreateSession] = useState(0);
+  const [switcherOpen, setSwitcherOpen] = useState(false);
   const mobileOpen = mobileOpenedPath === location.pathname;
   const { health, isLoading, isBackendUp, isDbConnected, refresh } = useHealthStatus();
 
@@ -69,14 +72,19 @@ export function StudioLayout() {
     archived: false,
     query: "",
     page: 1,
-    pageSize: 6,
+    pageSize: 50,
   });
 
   const recentItems = recentProjectsQuery.data?.items ?? [];
   const totalActiveProjects = recentProjectsQuery.data?.total ?? 0;
-  const activeProjectRecord = projectId
+  const listMatchedProject = projectId
     ? recentItems.find((item) => item.id === projectId)
     : undefined;
+  const activeProjectDetailQuery = useQuery({
+    ...projectDetailQueryOptions(projectId ?? ""),
+    enabled: Boolean(projectId) && !listMatchedProject,
+  });
+  const activeProjectRecord = listMatchedProject ?? activeProjectDetailQuery.data?.project;
 
   const mainNavValue =
     location.pathname === "/"
@@ -131,8 +139,19 @@ export function StudioLayout() {
         event.preventDefault();
         resetCreateProject();
         setMobileOpenedPath(null);
+        setSwitcherOpen(false);
         setCreateSession((s) => s + 1);
         setCreateDialogOpen(true);
+      } else if (
+        event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        event.key.toLowerCase() === "p" &&
+        !createDialogOpen &&
+        !isEditableTarget(event.target)
+      ) {
+        event.preventDefault();
+        setSwitcherOpen((prev) => !prev);
       } else if (event.key === "Escape" && mobileOpen) {
         setMobileOpenedPath(null);
       }
@@ -144,8 +163,21 @@ export function StudioLayout() {
   function openCreateProject() {
     resetCreateProject();
     setMobileOpenedPath(null);
+    setSwitcherOpen(false);
     setCreateSession((s) => s + 1);
     setCreateDialogOpen(true);
+  }
+
+  function handleQuickSelectProject(nextProjectId: string) {
+    setSwitcherOpen(false);
+    setMobileOpenedPath(null);
+    void navigate(resolveProjectSwitchPath(nextProjectId, location.pathname));
+  }
+
+  function handleSwitcherViewAll() {
+    setSwitcherOpen(false);
+    setMobileOpenedPath(null);
+    void navigate("/");
   }
 
   async function handleCreateProject(value: CreateProjectWithStarterInput) {
@@ -217,8 +249,26 @@ export function StudioLayout() {
         </button>
       </div>
 
+      {/* Quick Project Switcher */}
+      <div className="mt-4">
+        <SidebarProjectSwitcher
+          activeProjectId={projectId}
+          activeProject={activeProjectRecord}
+          projects={recentItems}
+          totalProjects={totalActiveProjects}
+          isPending={recentProjectsQuery.isPending}
+          isError={recentProjectsQuery.isError}
+          collapsed={collapsed}
+          open={switcherOpen}
+          onOpenChange={setSwitcherOpen}
+          onSelectProject={handleQuickSelectProject}
+          onCreateProject={openCreateProject}
+          onViewAllProjects={handleSwitcherViewAll}
+        />
+      </div>
+
       {/* Pinned Quick-Create Project CTA */}
-      <div className="mt-5">
+      <div className="mt-2.5">
         <Button
           type="button"
           onClick={openCreateProject}
@@ -343,101 +393,6 @@ export function StudioLayout() {
             </Highlight>
           </div>
         )}
-
-        {/* Recent Projects Quick Switcher */}
-        <div className={cn("space-y-1.5", collapsed && "lg:hidden")}>
-          <div className="flex items-center justify-between gap-2 px-3 pb-1">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-              <span>Dự án gần đây</span>
-              {!recentProjectsQuery.isPending && !recentProjectsQuery.isError && (
-                <span className="font-mono text-xs font-normal tabular-nums">
-                  ({totalActiveProjects})
-                </span>
-              )}
-            </span>
-            <button
-              type="button"
-              onClick={openCreateProject}
-              aria-label="Tạo nhanh project"
-              title="Tạo nhanh project (Alt+N)"
-              className="flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-[var(--studio-surface-hover)] hover:text-foreground"
-            >
-              <Plus className="size-3.5" />
-            </button>
-          </div>
-
-          {recentProjectsQuery.isPending ? (
-            <div className="space-y-1 px-1" aria-busy="true">
-              <Skeleton className="h-8 w-full rounded-lg" />
-              <Skeleton className="h-8 w-full rounded-lg" />
-              <Skeleton className="h-8 w-full rounded-lg" />
-            </div>
-          ) : recentProjectsQuery.isError ? (
-            <p className="px-3 py-1 text-xs text-muted-foreground">Chưa kết nối danh sách dự án</p>
-          ) : recentItems.length === 0 ? (
-            <button
-              type="button"
-              onClick={openCreateProject}
-              className="flex w-full items-center gap-2 rounded-lg border border-dashed border-border px-3 py-2 text-left text-xs text-muted-foreground transition-colors hover:border-[var(--studio-border-strong)] hover:bg-[var(--studio-surface-hover)] hover:text-foreground"
-            >
-              <Plus className="size-3.5 shrink-0 text-[var(--studio-accent-text)]" />
-              <span>Tạo project đầu tiên</span>
-            </button>
-          ) : (
-            <Highlight
-              mode="parent"
-              controlledItems
-              value={projectId ?? null}
-              click={false}
-              exitDelay={0}
-              transition={STUDIO_SPRING}
-              className="rounded-lg border border-[var(--studio-accent-border)] bg-accent"
-            >
-              <nav aria-label="Dự án gần đây" className="grid gap-1">
-                {recentItems.map((item) => {
-                  const isSelected = projectId === item.id;
-                  return (
-                    <HighlightItem key={item.id} value={item.id} asChild>
-                      <Link
-                        to={`/projects/${encodeURIComponent(item.id)}/media`}
-                        title={item.name}
-                        className={cn(
-                          "relative z-10 flex h-9 items-center justify-between gap-2 rounded-lg px-2.5 text-xs transition-colors",
-                          isSelected
-                            ? "font-medium text-accent-foreground"
-                            : "text-muted-foreground hover:bg-[var(--studio-surface-hover)] hover:text-foreground",
-                        )}
-                      >
-                        <span className="flex min-w-0 items-center gap-2">
-                          <Clapperboard className="size-3.5 shrink-0" />
-                          <span className="truncate">{item.name}</span>
-                        </span>
-                        {item.active_jobs_count > 0 ? (
-                          <span
-                            className="size-1.5 shrink-0 rounded-full bg-[var(--studio-cyan-signal)]"
-                            title={`${item.active_jobs_count} job đang xử lý`}
-                          />
-                        ) : item.media_count > 0 ? (
-                          <span className="shrink-0 font-mono text-xs tabular-nums opacity-75">
-                            {item.media_count}
-                          </span>
-                        ) : null}
-                      </Link>
-                    </HighlightItem>
-                  );
-                })}
-              </nav>
-            </Highlight>
-          )}
-          {totalActiveProjects > recentItems.length && (
-            <Link
-              to="/"
-              className="block px-3 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Xem tất cả ({totalActiveProjects})
-            </Link>
-          )}
-        </div>
       </div>
 
       <div className="mt-4 border-t border-sidebar-border pt-4">
