@@ -1,0 +1,89 @@
+/* Layer 1: Primitive Design Tokens (raw values, theme-agnostic) */
+:root {
+  /* Neutrals — Obsidian Dark */
+  --p-obsidian-950: #09090b;
+  --p-obsidian-900: #0f0f12;
+  --p-obsidian-850: #141418;
+  --p-obsidian-800: #1c1c22;
+  --p-obsidian-750: #25252d;
+  --p-obsidian-700: #27272f;
+  --p-obsidian-600: #3b3b47;
+  --p-obsidian-500: #525263;
+  --p-obsidian-450: #8e8ea0;
+  --p-obsidian-400: #a1a1b2;
+  --p-obsidian-200: #d4d4dc;
+  --p-obsidian-50: #f4f4f6;
+
+  /* Neutrals — Light Studio */
+  --p-slate-0: #ffffff;
+  --p-slate-50: #fafafc;
+  --p-slate-100: #f4f4f6;
+  --p-slate-150: #ededf3;
+  --p-slate-200: #e2e2e8;
+  --p-slate-300: #c8c8d4;
+  --p-slate-400: #a6a6b8;
+  --p-slate-550: #5c5c6c;
+  --p-slate-600: #525260;
+  --p-slate-700: #3a3a46;
+  --p-slate-950: #111115;
+
+  /* Brand — Indigo & Electric Cyan */
+  --p-indigo-200: #c7d2fe;
+  --p-indigo-300: #a5b4fc;
+  --p-indigo-400: #818cf8;
+  --p-indigo-500: #6366f1;
+  --p-indigo-600: #4f46e5;
+  --p-indigo-700: #4338ca;
+  --p-indigo-900: #373b69;
+  --p-indigo-950: #1d1f36;
+
+  --p-cyan-200: #a5f3fc;
+  --p-cyan-300: #67e8f9;
+  --p-cyan-400: #22d3ee;
+  --p-cyan-500: #06b6d4;
+  --p-cyan-700: #0e7490;
+  --p-cyan-800: #204a5c;
+  --p-cyan-950: #122933;
+  --p-cyan-50: #ecfeff;
+
+  /* Semantic Status Scales */
+  --p-emerald-300: #6ee7b7;
+  --p-emerald-400: #34d399;
+  --p-emerald-700: #047857;
+  --p-emerald-900: #214a3b;
+  --p-emerald-950: #132a22;
+  --p-emerald-50: #ecfdf5;
+
+  --p-amber-300: #fcd34d;
+  --p-amber-400: #fbbf24;
+  --p-amber-700: #b45309;
+  --p-amber-900: #543f1f;
+  --p-amber-950: #2e2313;
+  --p-amber-50: #fffbeb;
+
+  --p-rose-300: #fda4af;
+  --p-rose-400: #fb7185;
+  --p-rose-600: #e11d48;
+  --p-rose-900: #5c1f2e;
+  --p-rose-950: #2d1219;
+  --p-rose-50: #fff1f2;
+
+  /* Spacing & Geometry (4px base) */
+  --p-space-1: 0.25rem;
+  --p-space-2: 0.5rem;
+  --p-space-3: 0.75rem;
+  --p-space-4: 1rem;
+  --p-space-5: 1.25rem;
+  --p-space-6: 1.5rem;
+  --p-space-8: 2rem;
+
+  --p-radius-sm: 0.375rem;
+  --p-radius-md: 0.625rem;
+  --p-radius-lg: 0.875rem;
+  --p-radius-xl: 1rem;
+
+  /* Motion */
+  --p-duration-fast: 150ms;
+  --p-duration-normal: 220ms;
+  --p-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
