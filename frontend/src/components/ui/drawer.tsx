@@ -2,7 +2,7 @@ import { Drawer } from "@animate-ui/react/primitives/base-ui/drawer";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { STUDIO_EASE_EXIT, STUDIO_EASE_OUT } from "@/lib/motion";
+import { STUDIO_DRAWER_EASE } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 interface StudioDrawerProps {
@@ -30,16 +30,20 @@ export function StudioDrawer({
     <Drawer.Root open={open} onOpenChange={onOpenChange} swipeDirection="right">
       <Drawer.Portal>
         <Drawer.Backdrop
-          transition={{ duration: 0.24, ease: STUDIO_EASE_OUT }}
-          exitTransition={{ duration: 0.17, ease: STUDIO_EASE_EXIT }}
-          className="fixed inset-0 z-40 bg-[var(--studio-backdrop)]"
+          transition={{ duration: 0.28, ease: STUDIO_DRAWER_EASE }}
+          exitTransition={{ duration: 0.2, ease: STUDIO_DRAWER_EASE }}
+          className="fixed inset-0 z-40 bg-[linear-gradient(var(--studio-backdrop),var(--studio-backdrop))] will-change-[opacity]"
         />
-        <Drawer.Viewport className="fixed inset-0 z-50 flex justify-end overflow-hidden">
+        <Drawer.Viewport className="fixed inset-0 z-50 flex justify-end overflow-clip">
           <Drawer.Popup
-            transition={{ duration: 0.24, ease: STUDIO_EASE_OUT }}
-            exitTransition={{ duration: 0.17, ease: STUDIO_EASE_EXIT }}
+            transition={{ duration: 0.32, ease: STUDIO_DRAWER_EASE }}
+            exitTransition={{ duration: 0.24, ease: STUDIO_DRAWER_EASE }}
+            style={{
+              transitionProperty: "transform, opacity",
+              boxShadow: "var(--studio-shadow-dialog)",
+            }}
             className={cn(
-              "relative flex h-dvh w-full flex-col border-l border-border bg-card text-card-foreground shadow-[var(--studio-shadow-dialog)] outline-none",
+              "relative flex h-dvh w-full flex-col border-l border-border bg-card text-card-foreground outline-none will-change-transform",
               widthClass,
             )}
           >

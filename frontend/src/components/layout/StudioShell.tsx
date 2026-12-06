@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ChevronRight,
   Clapperboard,
@@ -61,6 +61,7 @@ export function StudioLayout() {
   const setBreadcrumbs = useCallback((segments: BreadcrumbSegment[]) => {
     setBreadcrumbsState(segments);
   }, []);
+  const breadcrumbContextValue = useMemo(() => ({ setBreadcrumbs }), [setBreadcrumbs]);
 
   const createProject = useCreateProject();
   const { reset: resetCreateProject } = createProject;
@@ -495,7 +496,7 @@ export function StudioLayout() {
   );
 
   return (
-    <StudioBreadcrumbContext.Provider value={{ setBreadcrumbs }}>
+    <StudioBreadcrumbContext.Provider value={breadcrumbContextValue}>
       <div className="min-h-screen bg-background text-foreground">
         {/* Mobile Drawer Backdrop */}
         <div

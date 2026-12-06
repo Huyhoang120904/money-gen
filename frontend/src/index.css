@@ -197,6 +197,11 @@
   transform: translate3d(0, -1px, 0);
 }
 
+/* Keep Animate UI Drawer backdrop on GPU-composited opacity instead of custom-property paint */
+[data-animate-ui-drawer="backdrop"] {
+  transition-property: opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html,
   body {

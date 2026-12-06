@@ -1,5 +1,6 @@
 export const STUDIO_EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
 export const STUDIO_EASE_EXIT: [number, number, number, number] = [0.4, 0, 1, 1];
+export const STUDIO_DRAWER_EASE: [number, number, number, number] = [0.32, 0.72, 0, 1];
 
 export const STUDIO_SPRING = {
   type: "spring" as const,
