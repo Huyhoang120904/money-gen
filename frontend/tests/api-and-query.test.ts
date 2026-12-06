@@ -6,6 +6,7 @@ import { healthQueryOptions } from "@/features/health";
 import { PROJECT_QUERY_KEYS, projectsListQueryOptions } from "@/features/projects";
 import {
   ApiError,
+  DEFAULT_API_BASE_URL,
   apiClient,
   createApiClient,
   isApiError,
@@ -24,8 +25,10 @@ import {
 } from "@/services/health";
 
 describe("Axios base & ApiError normalization", () => {
-  test("resolveApiBaseUrl defaults to /api and strips trailing slashes", () => {
-    expect(resolveApiBaseUrl()).toBe("/api");
+  test("resolveApiBaseUrl defaults to direct backend URL and strips trailing slashes", () => {
+    expect(resolveApiBaseUrl()).toBe(DEFAULT_API_BASE_URL);
+    expect(resolveApiBaseUrl()).toBe("http://127.0.0.1:8000/api");
+    expect(resolveApiBaseUrl("http://localhost:8000/api///")).toBe("http://localhost:8000/api");
   });
 
   test("createApiClient attaches X-Request-Id and normalizes HTTP errors", async () => {

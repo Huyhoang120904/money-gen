@@ -54,6 +54,7 @@ def create_app() -> FastAPI:
     register_exception_handlers(application)
 
     application.add_middleware(GZipMiddleware, minimum_size=1024)
+    application.add_middleware(RequestContextMiddleware)
     application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
@@ -62,7 +63,6 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
         expose_headers=["X-Request-Id", "X-Process-Time-Ms", "ETag"],
     )
-    application.add_middleware(RequestContextMiddleware)
 
     application.include_router(api_router)
 

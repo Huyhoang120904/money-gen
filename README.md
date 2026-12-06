@@ -36,7 +36,7 @@ Install native PostgreSQL 15 or newer, Python 3.12, `uv`, and Bun 1.4. The API a
    bun run dev -- --host 127.0.0.1
    ```
 
-5. Open [http://127.0.0.1:5173](http://127.0.0.1:5173). The Vite development server proxies `/api` to the backend at `127.0.0.1:8000`. Settings are available at `/settings`. The default export directory is `<repository>/data/exports` and is created the first time settings are read.
+5. Open [http://127.0.0.1:5173](http://127.0.0.1:5173). The frontend calls the FastAPI backend directly at `http://127.0.0.1:8000/api` (configurable via `VITE_API_BASE_URL`, no Vite proxy) with CORS enabled on the backend. Settings are available at `/settings`. The default export directory is `<repository>/data/exports` and is created the first time settings are read.
 
 To inspect or change the local database schema after updating the code, run `uv run alembic current` or `uv run alembic upgrade head` from `backend`. To run the automated checks, use `uv run pytest` from `backend` and `bun test` from `frontend`.
 
