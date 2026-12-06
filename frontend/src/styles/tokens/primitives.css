@@ -85,5 +85,8 @@
   /* Motion */
   --p-duration-fast: 150ms;
   --p-duration-normal: 220ms;
+  --p-duration-panel: 240ms;
+  --p-duration-exit: 170ms;
   --p-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --p-ease-exit: cubic-bezier(0.4, 0, 1, 1);
 }

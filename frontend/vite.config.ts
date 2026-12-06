@@ -17,6 +17,7 @@ export default defineConfig({
         manualChunks(id) {
           if (!id.includes("node_modules")) return;
           if (id.includes("react-router")) return "vendor-router";
+          if (id.includes("/motion/") || id.includes("framer-motion")) return "vendor-motion";
           if (id.includes("@tanstack")) return "vendor-query";
           if (id.includes("lucide-react")) return "vendor-icons";
           if (id.includes("react-dom") || id.includes("/react/")) return "vendor-react";

@@ -176,21 +176,99 @@
 
 .wave-bar {
   transform-origin: center;
+  transform: scaleY(0.72);
+  transition:
+    transform 240ms var(--p-ease-out),
+    opacity 240ms var(--p-ease-out);
+}
+
+.studio-hero-wave-active .wave-bar {
   animation: wavePulse 1.8s ease-in-out infinite;
 }
 
+/* Precision Studio Right Slide-Over Drawer (Base UI data-starting/ending-style) */
+.studio-drawer-backdrop {
+  opacity: 1;
+  transition: opacity var(--p-duration-panel) var(--p-ease-out);
+}
+
+.studio-drawer-backdrop[data-starting-style] {
+  opacity: 0;
+}
+
+.studio-drawer-backdrop[data-ending-style] {
+  opacity: 0;
+  transition-duration: var(--p-duration-exit);
+  transition-timing-function: var(--p-ease-exit);
+}
+
+.studio-drawer-panel {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  transition:
+    transform var(--p-duration-panel) var(--p-ease-out),
+    opacity var(--p-duration-fast) var(--p-ease-out);
+}
+
+.studio-drawer-panel[data-starting-style] {
+  transform: translate3d(100%, 0, 0);
+  opacity: 0.85;
+}
+
+.studio-drawer-panel[data-ending-style] {
+  transform: translate3d(100%, 0, 0);
+  opacity: 0;
+  transition-duration: var(--p-duration-exit);
+  transition-timing-function: var(--p-ease-exit);
+}
+
+/* Child-carried card hover so outer hit target never flickers */
+.studio-card-body {
+  transition:
+    transform var(--p-duration-fast) var(--p-ease-out),
+    border-color var(--p-duration-fast) var(--p-ease-out);
+}
+
+.studio-card-shell:hover .studio-card-body {
+  transform: translate3d(0, -1px, 0);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  html,
+  body {
+    scroll-behavior: auto;
   }
 
-  .wave-bar {
+  .studio-drawer-backdrop {
+    transition-duration: 120ms;
+    transition-timing-function: ease-out;
+  }
+
+  .studio-drawer-panel {
+    transition-property: opacity;
+    transition-duration: 120ms;
+    transition-timing-function: ease-out;
+  }
+
+  .studio-drawer-panel[data-starting-style],
+  .studio-drawer-panel[data-ending-style] {
+    transform: none;
+    opacity: 0;
+  }
+
+  .studio-card-body {
+    transition-property: border-color;
+    transition-duration: 120ms;
+  }
+
+  .studio-card-shell:hover .studio-card-body {
+    transform: none;
+  }
+
+  .wave-bar,
+  .studio-hero-wave-active .wave-bar {
     animation: none !important;
-    transform: none !important;
+    transform: scaleY(0.72);
+    transition: opacity 120ms ease-out;
   }
 }
