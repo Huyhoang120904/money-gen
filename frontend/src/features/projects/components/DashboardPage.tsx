@@ -120,18 +120,18 @@ export function DashboardPage() {
 
   return (
     <>
-      <div className="space-y-6">
-        <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+      <div className="space-y-3.5">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
               Tổng quan Studio
             </h1>
-            <p className="mt-1.5 text-sm text-muted-foreground">
+            <p className="mt-0.5 text-xs text-muted-foreground">
               Quản lý các không gian dự án, nguồn video và cấu hình xử lý lồng tiếng trên máy.
             </p>
           </div>
-          <Button size="lg" onClick={openCreateDialog} className="h-10 gap-2">
-            <Plus className="size-4" />
+          <Button size="sm" onClick={openCreateDialog} className="gap-1.5">
+            <Plus className="size-3.5" />
             Tạo project
           </Button>
         </header>
@@ -149,10 +149,10 @@ export function DashboardPage() {
           }
         />
 
-        <section aria-labelledby="projects-section-heading" className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 id="projects-section-heading" className="text-lg font-semibold text-foreground">
+        <section aria-labelledby="projects-section-heading" className="space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex items-baseline gap-2.5">
+              <h2 id="projects-section-heading" className="text-base font-semibold text-foreground">
                 {archived ? "Project đã lưu trữ" : "Project đang hoạt động"}
               </h2>
               <p className="text-xs text-muted-foreground tabular-nums">
@@ -160,10 +160,10 @@ export function DashboardPage() {
               </p>
             </div>
 
-            <div className="flex w-full flex-wrap items-center justify-end gap-2.5 sm:w-auto">
-              <div className="relative min-w-56 flex-1 sm:flex-initial">
+            <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+              <div className="relative min-w-52 flex-1 sm:flex-initial">
                 <Search
-                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                  className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
                   aria-hidden="true"
                 />
                 <Input
@@ -177,7 +177,7 @@ export function DashboardPage() {
                     setSearchInput(value);
                     updateQueryParams({ q: value, page: 1 });
                   }}
-                  className="h-9 pl-9"
+                  className="h-8 pl-8 text-xs"
                 />
               </div>
 
@@ -193,7 +193,7 @@ export function DashboardPage() {
                 <div
                   role="group"
                   aria-label="Lọc trạng thái project"
-                  className="inline-flex h-9 rounded-lg border border-border bg-[var(--studio-surface-inset)] p-0.5"
+                  className="inline-flex h-8 rounded-lg border border-border bg-[var(--studio-surface-inset)] p-0.5"
                 >
                   <HighlightItem value="active" asChild>
                     <button
@@ -282,7 +282,7 @@ export function DashboardPage() {
               initialOpacity={0}
               opacity={1}
               transition={{ duration: 0.16, ease: STUDIO_EASE_OUT }}
-              className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
+              className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3"
             >
               {items.map((project) => (
                 <ProjectCard

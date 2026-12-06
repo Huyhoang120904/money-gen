@@ -125,21 +125,21 @@ export function GlobalOverviewStripView({
 
   if (isPending && !summary) {
     return (
-      <section aria-label="Tổng quan toàn studio" aria-busy="true" className="space-y-3">
+      <section aria-label="Tổng quan toàn studio" aria-busy="true" className="space-y-2.5">
         <div className="flex items-center justify-between">
           <Skeleton className="h-4 w-40" />
           <Skeleton className="h-4 w-28" />
         </div>
         <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }, (_, index) => (
-            <div key={index} className="space-y-3 bg-card p-4">
+            <div key={index} className="space-y-2 bg-card p-3">
               <Skeleton className="h-3.5 w-24" />
-              <Skeleton className="h-7 w-20" />
+              <Skeleton className="h-6 w-20" />
               <Skeleton className="h-4 w-36" />
             </div>
           ))}
         </div>
-        <Skeleton className="h-14 w-full rounded-xl" />
+        <Skeleton className="h-11 w-full rounded-xl" />
       </section>
     );
   }
@@ -227,7 +227,7 @@ export function GlobalOverviewStripView({
   const isEmptyStudio = summary.projects.total === 0;
 
   return (
-    <section aria-label="Tổng quan toàn studio" className="space-y-3">
+    <section aria-label="Tổng quan toàn studio" className="space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-foreground">Tổng quan toàn studio</h2>
         <span className="font-mono text-xs text-muted-foreground tabular-nums">
@@ -238,13 +238,16 @@ export function GlobalOverviewStripView({
       {/* Unified 4-Column Telemetry Strip */}
       <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
         {/* 1. Projects */}
-        <div className="flex flex-col justify-between gap-3 bg-card p-4">
+        <div className="flex flex-col justify-between gap-1.5 bg-card p-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-muted-foreground">Dự án</span>
-            <FolderKanban className="size-4 text-[var(--studio-accent-text)]" aria-hidden="true" />
+            <FolderKanban
+              className="size-3.5 text-[var(--studio-accent-text)]"
+              aria-hidden="true"
+            />
           </div>
           <div className="flex items-baseline gap-2">
-            <strong className="font-mono text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+            <strong className="font-mono text-xl font-semibold tracking-tight text-foreground tabular-nums">
               {summary.projects.total}
             </strong>
             <span className="text-xs text-muted-foreground">project</span>
@@ -253,14 +256,14 @@ export function GlobalOverviewStripView({
             <button
               type="button"
               onClick={() => onFilterArchived(false)}
-              className="inline-flex items-center gap-1 rounded-full border border-[var(--studio-ok-border)] bg-[var(--studio-ok-bg)] px-2.5 py-0.5 font-medium text-[var(--studio-ok-ink)] transition-opacity hover:opacity-85"
+              className="inline-flex items-center gap-1 rounded-full border border-[var(--studio-ok-border)] bg-[var(--studio-ok-bg)] px-2 py-0.5 font-medium text-[var(--studio-ok-ink)] transition-opacity hover:opacity-85"
             >
               {summary.projects.active} hoạt động
             </button>
             <button
               type="button"
               onClick={() => onFilterArchived(true)}
-              className="inline-flex items-center gap-1 rounded-full border border-border bg-[var(--studio-surface-inset)] px-2.5 py-0.5 font-medium text-muted-foreground transition-colors hover:border-[var(--studio-border-strong)] hover:text-foreground"
+              className="inline-flex items-center gap-1 rounded-full border border-border bg-[var(--studio-surface-inset)] px-2 py-0.5 font-medium text-muted-foreground transition-colors hover:border-[var(--studio-border-strong)] hover:text-foreground"
             >
               {summary.projects.archived} lưu trữ
             </button>
@@ -268,13 +271,13 @@ export function GlobalOverviewStripView({
         </div>
 
         {/* 2. Source Media & Speakers */}
-        <div className="flex flex-col justify-between gap-3 bg-card p-4">
+        <div className="flex flex-col justify-between gap-1.5 bg-card p-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-muted-foreground">Video nguồn</span>
-            <Film className="size-4 text-[var(--studio-cyan-ink)]" aria-hidden="true" />
+            <Film className="size-3.5 text-[var(--studio-cyan-ink)]" aria-hidden="true" />
           </div>
           <div className="flex items-baseline gap-2">
-            <strong className="font-mono text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+            <strong className="font-mono text-xl font-semibold tracking-tight text-foreground tabular-nums">
               {summary.media.total}
             </strong>
             <span className="text-xs text-muted-foreground">video</span>
@@ -294,13 +297,13 @@ export function GlobalOverviewStripView({
         </div>
 
         {/* 3. Job Queue & Status Breakdown */}
-        <div className="flex flex-col justify-between gap-3 bg-card p-4">
+        <div className="flex flex-col justify-between gap-1.5 bg-card p-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-muted-foreground">Hàng đợi xử lý</span>
-            <ListChecks className="size-4 text-[var(--studio-cyan-ink)]" aria-hidden="true" />
+            <ListChecks className="size-3.5 text-[var(--studio-cyan-ink)]" aria-hidden="true" />
           </div>
           <div className="flex flex-wrap items-baseline gap-2">
-            <strong className="font-mono text-2xl font-semibold tracking-tight text-[var(--studio-cyan-ink)] tabular-nums">
+            <strong className="font-mono text-xl font-semibold tracking-tight text-[var(--studio-cyan-ink)] tabular-nums">
               {summary.jobs.active}
             </strong>
             <span className="text-xs text-muted-foreground tabular-nums">
@@ -321,12 +324,12 @@ export function GlobalOverviewStripView({
         </div>
 
         {/* 4. System Health */}
-        <div className="flex flex-col justify-between gap-3 bg-card p-4">
+        <div className="flex flex-col justify-between gap-1.5 bg-card p-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-muted-foreground">Sức khoẻ hệ thống</span>
-            <Server className="size-4 text-muted-foreground" aria-hidden="true" />
+            <Server className="size-3.5 text-muted-foreground" aria-hidden="true" />
           </div>
-          <div className="space-y-1">
+          <div className="space-y-0.5">
             <div className="flex items-center gap-2">
               <span
                 className={cn("size-2 shrink-0 rounded-full", healthMeta.dotClass)}
@@ -369,7 +372,7 @@ export function GlobalOverviewStripView({
 
       {/* Empty Studio Onboarding Action Strip */}
       {isEmptyStudio && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-border bg-card px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-border bg-card px-3.5 py-2.5">
           <p className="text-xs text-muted-foreground">
             Chưa có project nào trong studio. Bắt đầu bằng cách tạo project hoặc cấu hình thư mục
             nguồn/đích.
@@ -392,7 +395,7 @@ export function GlobalOverviewStripView({
 
       {/* Compact Recent Jobs Rail */}
       <div className="overflow-hidden rounded-xl border border-border bg-card">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-[var(--studio-surface-inset)] px-4 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-[var(--studio-surface-inset)] px-3.5 py-2">
           <div className="flex items-center gap-2">
             <Activity className="size-3.5 text-[var(--studio-cyan-ink)]" aria-hidden="true" />
             <span className="text-xs font-semibold text-foreground">Job xử lý gần đây</span>
@@ -403,18 +406,18 @@ export function GlobalOverviewStripView({
         </div>
 
         {recentJobs.length === 0 ? (
-          <p className="px-4 py-3 text-xs text-muted-foreground">
+          <p className="px-3.5 py-2 text-xs text-muted-foreground">
             Chưa có job xử lý nào gần đây trên toàn studio.
           </p>
         ) : (
-          <ul className="divide-y divide-border">
+          <ul className="max-h-36 divide-y divide-border overflow-y-auto">
             {recentJobs.map((job) => {
               const statusMeta = JOB_STATUS_META[job.status];
               const projectHref = `/projects/${encodeURIComponent(job.project_id)}/jobs`;
               return (
                 <li
                   key={job.id}
-                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-xs transition-colors hover:bg-[var(--studio-surface-hover)]"
+                  className="flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-1.5 text-xs transition-colors hover:bg-[var(--studio-surface-hover)]"
                 >
                   <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="font-mono font-semibold text-foreground tabular-nums">

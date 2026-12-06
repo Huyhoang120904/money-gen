@@ -42,20 +42,20 @@ export function ProjectWorkspacePage() {
 
   if (detailQuery.isPending) {
     return (
-      <div className="space-y-6" aria-busy="true">
-        <Skeleton className="h-5 w-36" />
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
-          <div className="space-y-2">
-            <Skeleton className="h-8 w-64" />
-            <Skeleton className="h-4 w-96" />
+      <div className="space-y-3" aria-busy="true">
+        <Skeleton className="h-4 w-32" />
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-3">
+          <div className="space-y-1.5">
+            <Skeleton className="h-7 w-56" />
+            <Skeleton className="h-3.5 w-80" />
           </div>
           <div className="flex gap-2">
-            <Skeleton className="h-9 w-28" />
-            <Skeleton className="h-9 w-28" />
+            <Skeleton className="h-8 w-24" />
+            <Skeleton className="h-8 w-24" />
           </div>
         </div>
-        <Skeleton className="h-16 w-full rounded-xl" />
-        <Skeleton className="h-72 w-full rounded-xl" />
+        <Skeleton className="h-10 w-full rounded-xl" />
+        <Skeleton className="h-64 w-full rounded-xl" />
       </div>
     );
   }
@@ -105,30 +105,29 @@ export function ProjectWorkspacePage() {
 
   const tabClass = ({ isActive }: { isActive: boolean }) =>
     cn(
-      "relative z-10 inline-flex h-10 items-center gap-2 px-4 text-sm font-medium transition-colors",
+      "relative z-10 inline-flex h-9 items-center gap-1.5 px-3 text-xs font-medium transition-colors",
       isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground",
     );
 
   return (
     <>
-      <div className="space-y-6">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="size-3.5" />
-          Tất cả project
-        </Link>
-
-        <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="truncate text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+      <div className="space-y-3">
+        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-3">
+          <div className="min-w-0 flex-1 space-y-1">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <ArrowLeft className="size-3.5" />
+              Tất cả project
+            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="truncate text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
                 {project.name}
               </h1>
               <span
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium",
+                  "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium",
                   isArchived
                     ? "border-border bg-muted text-muted-foreground"
                     : "border-[var(--studio-ok-border)] bg-[var(--studio-ok-bg)] text-[var(--studio-ok-ink)]",
@@ -137,15 +136,16 @@ export function ProjectWorkspacePage() {
                 {isArchived ? "Đã lưu trữ" : "Đang hoạt động"}
               </span>
             </div>
-            <p className="mt-1.5 max-w-3xl text-sm text-muted-foreground">
+            <p className="line-clamp-1 max-w-3xl text-xs text-muted-foreground">
               {project.description || "Chưa có mô tả cho không gian project này."}
             </p>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <div className="flex shrink-0 flex-wrap items-center gap-2 pt-1">
             <Button
               type="button"
               variant="outline"
+              size="sm"
               onClick={() => {
                 updateProject.reset();
                 setDrawerSession((s) => s + 1);
@@ -153,11 +153,12 @@ export function ProjectWorkspacePage() {
               }}
               className="gap-1.5"
             >
-              <Pencil className="size-4" />
+              <Pencil className="size-3.5" />
               Chỉnh sửa
             </Button>
             <Button
               type="button"
+              size="sm"
               variant={isArchived ? "default" : "outline"}
               disabled={updateProject.isPending}
               onClick={() =>
@@ -169,42 +170,44 @@ export function ProjectWorkspacePage() {
               }
               className="gap-1.5"
             >
-              {isArchived ? <RotateCcw className="size-4" /> : <Archive className="size-4" />}
+              {isArchived ? <RotateCcw className="size-3.5" /> : <Archive className="size-3.5" />}
               {isArchived ? "Mở lại project" : "Lưu trữ"}
             </Button>
           </div>
         </header>
 
-        {/* Compact unified workspace telemetry strip */}
-        <section
-          aria-label="Tóm tắt tài nguyên project"
-          className="grid grid-cols-2 divide-y divide-border rounded-xl border border-border bg-card sm:grid-cols-4 sm:divide-x sm:divide-y-0"
-        >
-          <div className="px-4 py-3.5">
-            <span className="block text-xs text-muted-foreground">Video nguồn</span>
-            <strong className="mt-1 block font-mono text-lg font-semibold text-foreground tabular-nums">
-              {project.media_count}
-            </strong>
-          </div>
-          <div className="px-4 py-3.5">
-            <span className="block text-xs text-muted-foreground">Profiles xử lý</span>
-            <strong className="mt-1 block font-mono text-lg font-semibold text-foreground tabular-nums">
-              {project.profiles_count}
-            </strong>
-          </div>
-          <div className="px-4 py-3.5">
-            <span className="block text-xs text-muted-foreground">Job đang chờ / chạy</span>
-            <strong className="mt-1 block font-mono text-lg font-semibold text-[var(--studio-cyan-ink)] tabular-nums">
-              {project.active_jobs_count}
-            </strong>
-          </div>
-          <div className="px-4 py-3.5">
-            <span className="block text-xs text-muted-foreground">Hoàn tất</span>
-            <strong className="mt-1 block font-mono text-lg font-semibold text-[var(--studio-ok-ink)] tabular-nums">
-              {project.completed_jobs_count}
-            </strong>
-          </div>
-        </section>
+        {/* Compact unified workspace telemetry strip (shown on Media/Profiles/Jobs sub-tabs; Overview renders rich dashboard grid) */}
+        {activeTabValue !== "overview" && (
+          <section
+            aria-label="Tóm tắt tài nguyên project"
+            className="grid grid-cols-2 divide-y divide-border rounded-xl border border-border bg-card sm:grid-cols-4 sm:divide-x sm:divide-y-0"
+          >
+            <div className="flex items-baseline justify-between gap-2 px-3.5 py-2">
+              <span className="text-xs text-muted-foreground">Video nguồn</span>
+              <strong className="font-mono text-sm font-semibold text-foreground tabular-nums">
+                {project.media_count}
+              </strong>
+            </div>
+            <div className="flex items-baseline justify-between gap-2 px-3.5 py-2">
+              <span className="text-xs text-muted-foreground">Profiles xử lý</span>
+              <strong className="font-mono text-sm font-semibold text-foreground tabular-nums">
+                {project.profiles_count}
+              </strong>
+            </div>
+            <div className="flex items-baseline justify-between gap-2 px-3.5 py-2">
+              <span className="text-xs text-muted-foreground">Job đang chờ / chạy</span>
+              <strong className="font-mono text-sm font-semibold text-[var(--studio-cyan-ink)] tabular-nums">
+                {project.active_jobs_count}
+              </strong>
+            </div>
+            <div className="flex items-baseline justify-between gap-2 px-3.5 py-2">
+              <span className="text-xs text-muted-foreground">Hoàn tất</span>
+              <strong className="font-mono text-sm font-semibold text-[var(--studio-ok-ink)] tabular-nums">
+                {project.completed_jobs_count}
+              </strong>
+            </div>
+          </section>
+        )}
 
         {/* Workspace Navigation Tabs */}
         <div className="border-b border-border">
@@ -215,7 +218,7 @@ export function ProjectWorkspacePage() {
             click={false}
             exitDelay={0}
             transition={STUDIO_SPRING}
-            boundsOffset={{ top: 38, height: -38, left: 4, width: -8 }}
+            boundsOffset={{ top: 34, height: -34, left: 4, width: -8 }}
             className="rounded-full bg-primary"
           >
             <nav aria-label="Phân khu project" className="-mb-px flex flex-wrap gap-1">

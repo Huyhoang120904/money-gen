@@ -149,20 +149,20 @@ export function ProjectDashboardView({
 
   if (isPending && !summary) {
     return (
-      <section aria-label="Tổng quan project" aria-busy="true" className="space-y-6">
-        <Skeleton className="h-14 w-full rounded-xl" />
+      <section aria-label="Tổng quan project" aria-busy="true" className="space-y-3">
+        <Skeleton className="h-11 w-full rounded-xl" />
         <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border bg-border lg:grid-cols-3">
           {Array.from({ length: 3 }, (_, index) => (
-            <div key={index} className="space-y-3 bg-card p-4">
+            <div key={index} className="space-y-2 bg-card p-3">
               <Skeleton className="h-4 w-28" />
-              <Skeleton className="h-8 w-24" />
-              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-6 w-24" />
+              <Skeleton className="h-8 w-full" />
             </div>
           ))}
         </div>
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-          <Skeleton className="h-64 rounded-xl" />
-          <Skeleton className="h-64 rounded-xl" />
+        <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-[1.2fr_0.8fr]">
+          <Skeleton className="h-52 rounded-xl" />
+          <Skeleton className="h-52 rounded-xl" />
         </div>
       </section>
     );
@@ -230,9 +230,9 @@ export function ProjectDashboardView({
   ];
 
   return (
-    <section aria-label="Tổng quan project" className="space-y-6">
+    <section aria-label="Tổng quan project" className="space-y-3">
       {isArchived && (
-        <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-border bg-[var(--studio-surface-inset)] px-4 py-3 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-[var(--studio-surface-inset)] px-3.5 py-2 text-xs text-muted-foreground">
           <Archive className="size-4 shrink-0" aria-hidden="true" />
           <span>
             Project đang ở chế độ lưu trữ (chỉ đọc). Mở lại project ở tiêu đề phía trên để thêm
@@ -244,10 +244,12 @@ export function ProjectDashboardView({
       {/* Quick Actions Bar */}
       <div
         aria-label="Thao tác nhanh"
-        className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4"
+        className="flex flex-col gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-foreground">Thao tác nhanh</h2>
+          <h2 className="text-xs font-semibold tracking-tight text-foreground sm:text-sm">
+            Thao tác nhanh
+          </h2>
           {!hasAnyMedia && (
             <span className="text-xs text-muted-foreground">
               Thêm ít nhất 1 video để tạo job và gán giọng người nói.
@@ -255,72 +257,72 @@ export function ProjectDashboardView({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <Button
             type="button"
-            size="sm"
+            size="xs"
             disabled={isArchived}
             onClick={onOpenAddMedia}
             className="gap-1.5"
           >
-            <Plus className="size-4" />
+            <Plus className="size-3.5" />
             Thêm video
           </Button>
 
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            size="xs"
             disabled={!canEnqueueJob}
             onClick={onOpenEnqueueJob}
             className="gap-1.5"
           >
-            <Play className="size-3.5" />
+            <Play className="size-3" />
             Tạo job mới
           </Button>
 
           <Link
             to="media"
-            className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1.5")}
+            className={cn(buttonVariants({ variant: "outline", size: "xs" }), "gap-1.5")}
           >
-            <Film className="size-3.5" />
+            <Film className="size-3" />
             Quản lý Media
           </Link>
 
           <Link
             to="profiles"
-            className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1.5")}
+            className={cn(buttonVariants({ variant: "outline", size: "xs" }), "gap-1.5")}
           >
-            <Layers className="size-3.5" />
+            <Layers className="size-3" />
             Cấu hình Profiles
           </Link>
 
           <Link
             to="jobs"
-            className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1.5")}
+            className={cn(buttonVariants({ variant: "outline", size: "xs" }), "gap-1.5")}
           >
-            <ListChecks className="size-3.5" />
+            <ListChecks className="size-3" />
             Hàng đợi Jobs
           </Link>
 
           {latestMedia ? (
             <Link
               to={`media/${encodeURIComponent(latestMedia.id)}/speakers`}
-              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1.5")}
+              className={cn(buttonVariants({ variant: "outline", size: "xs" }), "gap-1.5")}
             >
-              <Users className="size-3.5" />
+              <Users className="size-3" />
               Gán giọng người nói
             </Link>
           ) : (
             <Button
               type="button"
               variant="outline"
-              size="sm"
+              size="xs"
               disabled
               title="Thêm video trước để gán giọng người nói"
               className="gap-1.5"
             >
-              <Users className="size-3.5" />
+              <Users className="size-3" />
               Gán giọng người nói
             </Button>
           )}
@@ -329,8 +331,8 @@ export function ProjectDashboardView({
 
       {/* New Project Onboarding Empty State */}
       {isEmptyProject && (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-dashed border-border bg-card p-5">
-          <div className="min-w-0 space-y-1">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-border bg-card px-3.5 py-2.5">
+          <div className="min-w-0 space-y-0.5">
             <h2 className="text-sm font-semibold text-foreground">
               Project đã sẵn sàng để bắt đầu
             </h2>
@@ -342,19 +344,19 @@ export function ProjectDashboardView({
           <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
-              size="sm"
+              size="xs"
               disabled={isArchived}
               onClick={onOpenAddMedia}
               className="gap-1.5"
             >
-              <Plus className="size-4" />
+              <Plus className="size-3.5" />
               Thêm video đầu tiên
             </Button>
             <Link
               to="profiles"
-              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1.5")}
+              className={cn(buttonVariants({ variant: "outline", size: "xs" }), "gap-1.5")}
             >
-              <Layers className="size-3.5" />
+              <Layers className="size-3" />
               Thiết lập Profile
             </Link>
           </div>
@@ -364,164 +366,161 @@ export function ProjectDashboardView({
       {/* Summary Breakdown Grid (non-nested hairline cells) */}
       <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border bg-border lg:grid-cols-3">
         {/* 1. Media & Speakers */}
-        <div className="flex flex-col justify-between gap-4 bg-card p-4">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-foreground">Media &amp; Người nói</h2>
-              <Film className="size-4 text-[var(--studio-cyan-ink)]" aria-hidden="true" />
+        <div className="flex flex-col justify-between gap-2 bg-card p-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              <Film className="size-3.5 text-[var(--studio-cyan-ink)]" aria-hidden="true" />
+              <h2 className="text-xs font-semibold text-foreground sm:text-sm">
+                Media &amp; Người nói
+              </h2>
             </div>
-
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <strong className="font-mono text-2xl font-semibold tracking-tight text-foreground tabular-nums">
-                {counts.media_count}
-              </strong>
-              <span className="text-xs text-muted-foreground">video nguồn</span>
-              <span className="inline-flex items-center gap-1 font-mono text-xs text-foreground tabular-nums">
-                <Clock className="size-3.5 text-[var(--studio-cyan-ink)]" aria-hidden="true" />
-                {formatDurationMs(counts.total_duration_ms)}
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground tabular-nums">
-              <span className="inline-flex items-center gap-1.5">
-                <Users className="size-3.5 text-[var(--studio-accent-text)]" aria-hidden="true" />
-                <strong className="font-mono font-medium text-foreground">
-                  {counts.speakers_count}
-                </strong>{" "}
-                người nói
-              </span>
-              <span>
-                <strong className="font-mono font-medium text-[var(--studio-ok-ink)]">
-                  {counts.speakers_with_voice_count}/{counts.speakers_count}
-                </strong>{" "}
-                đã gán giọng
-              </span>
-            </div>
-          </div>
-
-          <div className="border-t border-border pt-3">
             <Link
               to="media"
               className="inline-flex items-center gap-1 text-xs font-medium text-[var(--studio-accent-text)] hover:underline"
             >
               Mở danh sách Media
-              <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              <ArrowUpRight className="size-3" aria-hidden="true" />
             </Link>
+          </div>
+
+          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+            <strong className="font-mono text-xl font-semibold tracking-tight text-foreground tabular-nums">
+              {counts.media_count}
+            </strong>
+            <span className="text-xs text-muted-foreground">video nguồn</span>
+            <span className="inline-flex items-center gap-1 font-mono text-xs text-foreground tabular-nums">
+              <Clock className="size-3 text-[var(--studio-cyan-ink)]" aria-hidden="true" />
+              {formatDurationMs(counts.total_duration_ms)}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-muted-foreground tabular-nums">
+            <span className="inline-flex items-center gap-1.5">
+              <Users className="size-3.5 text-[var(--studio-accent-text)]" aria-hidden="true" />
+              <strong className="font-mono font-medium text-foreground">
+                {counts.speakers_count}
+              </strong>{" "}
+              người nói
+            </span>
+            <span>
+              <strong className="font-mono font-medium text-[var(--studio-ok-ink)]">
+                {counts.speakers_with_voice_count}/{counts.speakers_count}
+              </strong>{" "}
+              đã gán giọng
+            </span>
           </div>
         </div>
 
         {/* 2. Profiles */}
-        <div className="flex flex-col justify-between gap-4 bg-card p-4">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-foreground">Profiles xử lý</h2>
-              <Layers className="size-4 text-[var(--studio-accent-text)]" aria-hidden="true" />
+        <div className="flex flex-col justify-between gap-2 bg-card p-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              <Layers className="size-3.5 text-[var(--studio-accent-text)]" aria-hidden="true" />
+              <h2 className="text-xs font-semibold text-foreground sm:text-sm">Profiles xử lý</h2>
             </div>
-
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular-nums">
-              <strong className="font-mono text-2xl font-semibold tracking-tight text-foreground">
-                {counts.profiles_active_count}
-              </strong>
-              <span className="text-xs text-muted-foreground">đang dùng</span>
-              <span className="font-mono text-xs text-muted-foreground">
-                · {counts.profiles_archived_count} lưu trữ
-              </span>
-            </div>
-
-            {defaultProfile ? (
-              <div className="rounded-lg bg-[var(--studio-surface-inset)] px-3 py-2 text-xs">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-foreground">
-                    <Star
-                      className="size-3.5 shrink-0 fill-current text-[var(--studio-ok-ink)]"
-                      aria-hidden="true"
-                    />
-                    <span className="truncate">{defaultProfile.name}</span>
-                  </span>
-                  <span className="shrink-0 font-mono text-[var(--studio-cyan-ink)] uppercase">
-                    {defaultProfile.mode}
-                  </span>
-                </div>
-                <p className="mt-1 truncate text-muted-foreground">
-                  {MODE_LABELS[defaultProfile.mode]}
-                  {defaultVoiceId ? ` · Giọng: ${defaultVoiceId}` : ""}
-                </p>
-              </div>
-            ) : (
-              <p className="rounded-lg bg-[var(--studio-surface-inset)] px-3 py-2 text-xs text-muted-foreground">
-                Chưa đặt profile mặc định cho project này.
-              </p>
-            )}
-          </div>
-
-          <div className="border-t border-border pt-3">
             <Link
               to="profiles"
               className="inline-flex items-center gap-1 text-xs font-medium text-[var(--studio-accent-text)] hover:underline"
             >
               Cấu hình Profiles
-              <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              <ArrowUpRight className="size-3" aria-hidden="true" />
             </Link>
           </div>
+
+          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 tabular-nums">
+            <strong className="font-mono text-xl font-semibold tracking-tight text-foreground">
+              {counts.profiles_active_count}
+            </strong>
+            <span className="text-xs text-muted-foreground">đang dùng</span>
+            <span className="font-mono text-xs text-muted-foreground">
+              · {counts.profiles_archived_count} lưu trữ
+            </span>
+          </div>
+
+          {defaultProfile ? (
+            <div className="rounded-lg bg-[var(--studio-surface-inset)] px-2.5 py-1.5 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-foreground">
+                  <Star
+                    className="size-3 shrink-0 fill-current text-[var(--studio-ok-ink)]"
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{defaultProfile.name}</span>
+                </span>
+                <span className="shrink-0 font-mono text-[var(--studio-cyan-ink)] uppercase">
+                  {defaultProfile.mode}
+                </span>
+              </div>
+              <p className="mt-0.5 truncate text-muted-foreground">
+                {MODE_LABELS[defaultProfile.mode]}
+                {defaultVoiceId ? ` · Giọng: ${defaultVoiceId}` : ""}
+              </p>
+            </div>
+          ) : (
+            <p className="rounded-lg bg-[var(--studio-surface-inset)] px-2.5 py-1.5 text-xs text-muted-foreground">
+              Chưa đặt profile mặc định cho project này.
+            </p>
+          )}
         </div>
 
         {/* 3. Job Status Distribution */}
-        <div className="flex flex-col justify-between gap-4 bg-card p-4">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-foreground">Phân bổ trạng thái Jobs</h2>
-              <ListChecks className="size-4 text-[var(--studio-cyan-ink)]" aria-hidden="true" />
+        <div className="flex flex-col justify-between gap-2 bg-card p-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              <ListChecks className="size-3.5 text-[var(--studio-cyan-ink)]" aria-hidden="true" />
+              <h2 className="text-xs font-semibold text-foreground sm:text-sm">
+                Phân bổ trạng thái Jobs
+              </h2>
             </div>
-
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular-nums">
-              <strong className="font-mono text-2xl font-semibold tracking-tight text-foreground">
-                {counts.jobs_total}
-              </strong>
-              <span className="text-xs text-muted-foreground">job tổng</span>
-              <span className="font-mono text-xs text-[var(--studio-cyan-ink)]">
-                · {counts.jobs_active} đang mở
-              </span>
-            </div>
-
-            <div className="flex flex-wrap gap-1.5 text-xs tabular-nums">
-              {jobStatuses.map(({ key, count }) => {
-                const meta = JOB_STATUS_META[key];
-                return (
-                  <span
-                    key={key}
-                    className={cn(
-                      "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-medium",
-                      meta.className,
-                    )}
-                  >
-                    <span className="font-mono">{count}</span>
-                    <span>{meta.label}</span>
-                  </span>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="border-t border-border pt-3">
             <Link
               to="jobs"
               className="inline-flex items-center gap-1 text-xs font-medium text-[var(--studio-accent-text)] hover:underline"
             >
               Xem hàng đợi Jobs
-              <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              <ArrowUpRight className="size-3" aria-hidden="true" />
             </Link>
+          </div>
+
+          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 tabular-nums">
+            <strong className="font-mono text-xl font-semibold tracking-tight text-foreground">
+              {counts.jobs_total}
+            </strong>
+            <span className="text-xs text-muted-foreground">job tổng</span>
+            <span className="font-mono text-xs text-[var(--studio-cyan-ink)]">
+              · {counts.jobs_active} đang mở
+            </span>
+          </div>
+
+          <div className="flex flex-wrap gap-1 text-xs tabular-nums">
+            {jobStatuses.map(({ key, count }) => {
+              const meta = JOB_STATUS_META[key];
+              return (
+                <span
+                  key={key}
+                  className={cn(
+                    "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-medium",
+                    meta.className,
+                  )}
+                >
+                  <span className="font-mono">{count}</span>
+                  <span>{meta.label}</span>
+                </span>
+              );
+            })}
           </div>
         </div>
       </div>
 
       {/* Two-Column Operational Detail */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+      <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-[1.2fr_0.8fr]">
         {/* Left: Recent Activity */}
         <div className="overflow-hidden rounded-xl border border-border bg-card">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-[var(--studio-surface-inset)] px-4 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-[var(--studio-surface-inset)] px-3.5 py-2">
             <div className="flex items-center gap-2">
-              <Activity className="size-4 text-[var(--studio-cyan-ink)]" aria-hidden="true" />
-              <h2 className="text-sm font-semibold text-foreground">Hoạt động gần đây</h2>
+              <Activity className="size-3.5 text-[var(--studio-cyan-ink)]" aria-hidden="true" />
+              <h2 className="text-xs font-semibold text-foreground sm:text-sm">
+                Hoạt động gần đây
+              </h2>
             </div>
             <span className="font-mono text-xs text-muted-foreground tabular-nums">
               {recentActivity.length} sự kiện
@@ -529,11 +528,11 @@ export function ProjectDashboardView({
           </div>
 
           {recentActivity.length === 0 ? (
-            <p className="px-4 py-6 text-xs text-muted-foreground">
+            <p className="px-3.5 py-4 text-xs text-muted-foreground">
               Chưa có hoạt động nào được ghi nhận trong project này.
             </p>
           ) : (
-            <ul className="divide-y divide-border">
+            <ul className="max-h-60 divide-y divide-border overflow-y-auto">
               {recentActivity.map((item) => {
                 const targetHref = resolveActivityHref(item);
                 const actionLabel = ACTIVITY_ACTION_LABELS[item.action] ?? item.action;
@@ -541,11 +540,11 @@ export function ProjectDashboardView({
                   <li key={item.id}>
                     <Link
                       to={targetHref}
-                      className="flex items-start justify-between gap-3 px-4 py-3 text-xs transition-colors hover:bg-[var(--studio-surface-hover)]"
+                      className="flex items-start justify-between gap-3 px-3.5 py-2 text-xs transition-colors hover:bg-[var(--studio-surface-hover)]"
                     >
-                      <div className="flex min-w-0 items-start gap-3">
+                      <div className="flex min-w-0 items-start gap-2.5">
                         <span className="mt-0.5 shrink-0">{renderActivityIcon(item.kind)}</span>
-                        <div className="min-w-0 space-y-0.5">
+                        <div className="min-w-0">
                           <p className="truncate font-medium text-foreground">{item.title}</p>
                           {item.subtitle && (
                             <p className="truncate font-mono text-muted-foreground">
@@ -578,10 +577,10 @@ export function ProjectDashboardView({
 
         {/* Right: Recent Media */}
         <div className="overflow-hidden rounded-xl border border-border bg-card">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-[var(--studio-surface-inset)] px-4 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-[var(--studio-surface-inset)] px-3.5 py-2">
             <div className="flex items-center gap-2">
-              <Film className="size-4 text-[var(--studio-cyan-ink)]" aria-hidden="true" />
-              <h2 className="text-sm font-semibold text-foreground">Video gần đây</h2>
+              <Film className="size-3.5 text-[var(--studio-cyan-ink)]" aria-hidden="true" />
+              <h2 className="text-xs font-semibold text-foreground sm:text-sm">Video gần đây</h2>
             </div>
             <Link
               to="media"
@@ -593,11 +592,11 @@ export function ProjectDashboardView({
           </div>
 
           {recentMedia.length === 0 ? (
-            <p className="px-4 py-6 text-xs text-muted-foreground">
+            <p className="px-3.5 py-4 text-xs text-muted-foreground">
               Chưa có video nào trong project. Nhấn &ldquo;Thêm video&rdquo; để bắt đầu.
             </p>
           ) : (
-            <ul className="divide-y divide-border">
+            <ul className="max-h-60 divide-y divide-border overflow-y-auto">
               {recentMedia.map((media) => {
                 const jobMeta =
                   media.latest_job_status &&
@@ -607,10 +606,10 @@ export function ProjectDashboardView({
                 return (
                   <li
                     key={media.id}
-                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs transition-colors hover:bg-[var(--studio-surface-hover)]"
+                    className="flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2 text-xs transition-colors hover:bg-[var(--studio-surface-hover)]"
                   >
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <span className="truncate font-semibold text-foreground">{media.name}</span>
                         {jobMeta && (
                           <span
@@ -623,7 +622,7 @@ export function ProjectDashboardView({
                           </span>
                         )}
                       </div>
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground tabular-nums">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-muted-foreground tabular-nums">
                         <span className="inline-flex items-center gap-1 font-mono">
                           <Clock className="size-3" aria-hidden="true" />
                           {formatDurationMs(media.duration_ms)}
