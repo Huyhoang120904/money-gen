@@ -1,7 +1,7 @@
 from collections.abc import AsyncIterator
 from typing import Any
 
-from sqlalchemy import text
+from sqlalchemy import event, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -9,6 +9,38 @@ from sqlalchemy.ext.asyncio import (
     async_sessionmaker,
     create_async_engine,
 )
+
+
+def configure_sqlite_engine(
+    engine: AsyncEngine,
+    *,
+    enable_wal: bool = False,
+    busy_timeout_ms: int = 5_000,
+) -> None:
+    """Configure SQLite connections for foreign keys and serializable IMMEDIATE transactions.
+
+    SQLite ignores ``SELECT ... FOR UPDATE`` and Python's default sqlite3 driver
+    starts transactions lazily only on DML statements, allowing concurrent
+    read-modify-write requests to observe stale state and cause lost updates.
+    Disabling legacy implicit transactions and issuing ``BEGIN IMMEDIATE`` ensures
+    competing writers serialize cleanly while respecting ``busy_timeout``.
+    """
+
+    @event.listens_for(engine.sync_engine, "connect")
+    def _on_sqlite_connect(dbapi_connection: Any, _connection_record: Any) -> None:
+        dbapi_connection.isolation_level = None
+        cursor = dbapi_connection.cursor()
+        try:
+            cursor.execute(f"PRAGMA busy_timeout={int(busy_timeout_ms)}")
+            cursor.execute("PRAGMA foreign_keys=ON")
+            if enable_wal:
+                cursor.execute("PRAGMA journal_mode=WAL")
+        finally:
+            cursor.close()
+
+    @event.listens_for(engine.sync_engine, "begin")
+    def _on_sqlite_begin(conn: Any) -> None:
+        conn.exec_driver_sql("BEGIN IMMEDIATE")
 
 
 class DatabaseSessionManager:
@@ -34,7 +66,8 @@ class DatabaseSessionManager:
         application_name: str = "dubbing-v2-api",
     ) -> None:
         """Create a dialect-aware async engine and session factory."""
-        backend_name = make_url(database_url).get_backend_name()
+        parsed_url = make_url(database_url)
+        backend_name = parsed_url.get_backend_name()
         engine_kwargs: dict[str, Any] = {"echo": echo}
 
         if backend_name == "postgresql":
@@ -61,6 +94,13 @@ class DatabaseSessionManager:
             )
 
         self.engine = create_async_engine(database_url, **engine_kwargs)
+        if backend_name == "sqlite":
+            is_file_sqlite = bool(parsed_url.database and parsed_url.database != ":memory:")
+            configure_sqlite_engine(
+                self.engine,
+                enable_wal=is_file_sqlite,
+                busy_timeout_ms=max(1_000, int(connect_timeout * 1_000)),
+            )
         self._sessionmaker = async_sessionmaker(
             bind=self.engine,
             class_=AsyncSession,

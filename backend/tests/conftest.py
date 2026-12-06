@@ -6,11 +6,11 @@ import pytest
 from app.api.dependencies import _cached_settings_service, get_settings_service
 from app.core.config import get_settings
 from app.db.base import DB_SCHEMA, Base
-from app.db.session import get_db_session
+from app.db.session import configure_sqlite_engine, get_db_session
 from app.main import app
 from app.services.settings import SettingsService
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy import event, text
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -53,14 +53,6 @@ def _is_sqlite(url: str) -> bool:
     return url.startswith("sqlite")
 
 
-def _enable_sqlite_foreign_keys(engine: AsyncEngine) -> None:
-    @event.listens_for(engine.sync_engine, "connect")
-    def _set_sqlite_pragma(dbapi_connection: object, _connection_record: object) -> None:
-        cursor = dbapi_connection.cursor()  # type: ignore[attr-defined]
-        cursor.execute("PRAGMA foreign_keys=ON")
-        cursor.close()
-
-
 @pytest.fixture
 async def async_engine(test_database_url: str) -> AsyncIterator[AsyncEngine]:
     """Provision an isolated async SQLAlchemy engine and clean schema per test."""
@@ -68,7 +60,8 @@ async def async_engine(test_database_url: str) -> AsyncIterator[AsyncEngine]:
     engine = create_async_engine(test_database_url, echo=False)
     if is_sqlite:
         engine = engine.execution_options(schema_translate_map={DB_SCHEMA: None})
-        _enable_sqlite_foreign_keys(engine)
+        is_file_sqlite = ":memory:" not in test_database_url
+        configure_sqlite_engine(engine, enable_wal=is_file_sqlite)
 
     async with engine.begin() as conn:
         if not is_sqlite:
