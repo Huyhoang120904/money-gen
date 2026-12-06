@@ -6,6 +6,7 @@ import {
   FolderPlus,
   Home,
   Layers,
+  LayoutDashboard,
   ListChecks,
   Menu,
   Moon,
@@ -95,11 +96,13 @@ export function StudioLayout() {
 
   const projectNavValue = !projectId
     ? null
-    : location.pathname.includes("/profiles")
+    : /\/profiles(?:\/|$)/.test(location.pathname)
       ? "profiles"
-      : location.pathname.includes("/jobs")
+      : /\/jobs(?:\/|$)/.test(location.pathname)
         ? "jobs"
-        : "media";
+        : /\/media(?:\/|$)/.test(location.pathname)
+          ? "media"
+          : "overview";
 
   useEffect(() => {
     document.documentElement.setAttribute("data-sidebar", collapsed ? "collapsed" : "expanded");
@@ -183,7 +186,7 @@ export function StudioLayout() {
   async function handleCreateProject(value: CreateProjectWithStarterInput) {
     const { project: created } = await createProject.mutateAsync(value);
     setCreateDialogOpen(false);
-    void navigate(`/projects/${encodeURIComponent(created.id)}/media`);
+    void navigate(`/projects/${encodeURIComponent(created.id)}`);
   }
 
   const statusTone = isBackendUp && isDbConnected ? "ok" : isBackendUp ? "warn" : "danger";
@@ -359,6 +362,17 @@ export function StudioLayout() {
               className="rounded-lg border border-[var(--studio-accent-border)] bg-accent"
             >
               <nav aria-label="Điều hướng project" className="grid gap-1">
+                <HighlightItem value="overview" asChild>
+                  <NavLink
+                    to={`/projects/${encodeURIComponent(projectId)}`}
+                    end
+                    className={navLinkClass}
+                    title="Tổng quan dự án"
+                  >
+                    <LayoutDashboard className="size-4 shrink-0" />
+                    <span className={cn(collapsed && "lg:hidden")}>Tổng quan dự án</span>
+                  </NavLink>
+                </HighlightItem>
                 <HighlightItem value="media" asChild>
                   <NavLink
                     to={`/projects/${encodeURIComponent(projectId)}/media`}

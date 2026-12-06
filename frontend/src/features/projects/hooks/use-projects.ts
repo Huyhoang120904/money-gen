@@ -8,6 +8,7 @@ import { projectsService } from "@/services/projects";
 import type { Project, ProjectChanges, ProjectFilters } from "@/services/projects";
 import type { CreateProjectWithStarterInput } from "../types";
 import {
+  DASHBOARD_QUERY_KEYS,
   PROJECT_QUERY_KEYS,
   projectDetailQueryOptions,
   projectsListQueryOptions,
@@ -65,6 +66,7 @@ export function useCreateProject() {
     onSuccess: async ({ project, starterProfileLabel, starterProfileFailed }) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: PROJECT_QUERY_KEYS.all }),
+        queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEYS.all }),
         queryClient.invalidateQueries({ queryKey: ["profiles"] }),
       ]);
       if (starterProfileFailed) {
@@ -113,6 +115,7 @@ export function useUpdateProject(projectId?: string) {
         queryClient.invalidateQueries({
           queryKey: PROJECT_QUERY_KEYS.detail(projectId ?? updated.id),
         }),
+        queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEYS.all }),
       ]);
       pushToast({
         tone: "success",

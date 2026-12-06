@@ -9,11 +9,14 @@ export function normalizeProjectQuery(value: string): string {
 
 export function resolveProjectSwitchPath(nextProjectId: string, currentPathname: string): string {
   const encodedId = encodeURIComponent(nextProjectId);
-  if (/^\/projects\/[^/]+\/profiles(?:\/|$)/.test(currentPathname)) {
+  if (/^\/projects\/[^/]+\/media\/?$/.test(currentPathname)) {
+    return `/projects/${encodedId}/media`;
+  }
+  if (/^\/projects\/[^/]+\/profiles\/?$/.test(currentPathname)) {
     return `/projects/${encodedId}/profiles`;
   }
-  if (/^\/projects\/[^/]+\/jobs(?:\/|$)/.test(currentPathname)) {
+  if (/^\/projects\/[^/]+\/jobs\/?$/.test(currentPathname)) {
     return `/projects/${encodedId}/jobs`;
   }
-  return `/projects/${encodedId}/media`;
+  return `/projects/${encodedId}`;
 }

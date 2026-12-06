@@ -22,7 +22,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast-context";
-import { useProjectDetail } from "@/features/projects";
+import { DASHBOARD_QUERY_KEYS, useProjectDetail } from "@/features/projects";
 import { isApiError } from "@/lib/api";
 import { formatBytes, formatDurationMs } from "@/lib/format";
 import { STUDIO_EASE_OUT, STUDIO_EXIT, STUDIO_NORMAL } from "@/lib/motion";
@@ -60,6 +60,7 @@ export function MediaSpeakersPage() {
       queryClient.invalidateQueries({ queryKey: MEDIA_QUERY_KEYS.speakers(projectId, mediaId) }),
       queryClient.invalidateQueries({ queryKey: MEDIA_QUERY_KEYS.detail(projectId, mediaId) }),
       queryClient.invalidateQueries({ queryKey: ["media", projectId] }),
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEYS.all }),
     ]);
   };
 
@@ -141,12 +142,13 @@ export function MediaSpeakersPage() {
     updateMutation.mutate(speakerId);
   }
 
+  const projectDashboardPath = `/projects/${encodeURIComponent(projectId)}`;
   const mediaListPath = `/projects/${encodeURIComponent(projectId)}/media`;
 
   const resolvedBreadcrumbs =
     projectQuery.data && mediaQuery.data
       ? [
-          { label: projectQuery.data.project.name, to: mediaListPath },
+          { label: projectQuery.data.project.name, to: projectDashboardPath },
           { label: "Media & Nguồn", to: mediaListPath },
           { label: mediaQuery.data.name },
           { label: "Người nói" },

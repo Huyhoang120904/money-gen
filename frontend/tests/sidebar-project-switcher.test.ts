@@ -26,11 +26,12 @@ describe("SidebarProjectSwitcher helpers", () => {
     );
   });
 
-  test("resolveProjectSwitchPath falls back to media from root, settings, or nested media routes", () => {
-    expect(resolveProjectSwitchPath("proj-2", "/")).toBe("/projects/proj-2/media");
-    expect(resolveProjectSwitchPath("proj-2", "/settings")).toBe("/projects/proj-2/media");
+  test("resolveProjectSwitchPath falls back to project landing dashboard from root, settings, project overview, or nested media routes", () => {
+    expect(resolveProjectSwitchPath("proj-2", "/")).toBe("/projects/proj-2");
+    expect(resolveProjectSwitchPath("proj-2", "/settings")).toBe("/projects/proj-2");
+    expect(resolveProjectSwitchPath("proj-2", "/projects/proj-1")).toBe("/projects/proj-2");
     expect(resolveProjectSwitchPath("proj-2", "/projects/proj-1/media/med-9/speakers")).toBe(
-      "/projects/proj-2/media",
+      "/projects/proj-2",
     );
     expect(resolveProjectSwitchPath("proj / special", "/projects/proj-1/profiles")).toBe(
       "/projects/proj%20%2F%20special/profiles",

@@ -1,3 +1,4 @@
+export * from "@/services/dashboard";
 export * from "@/services/health";
 export * from "@/services/jobs";
 export * from "@/services/media";

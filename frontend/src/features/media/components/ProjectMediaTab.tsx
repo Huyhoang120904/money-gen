@@ -20,7 +20,11 @@ import { PageReveal } from "@/components/ui/motion-primitives";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast-context";
 import { EnqueueJobDialog } from "@/features/jobs";
-import { PROJECT_QUERY_KEYS, type ProjectWorkspaceOutletContext } from "@/features/projects";
+import {
+  DASHBOARD_QUERY_KEYS,
+  PROJECT_QUERY_KEYS,
+  type ProjectWorkspaceOutletContext,
+} from "@/features/projects";
 import { isApiError } from "@/lib/api";
 import { formatBytes, formatDurationMs, formatShortDateVi } from "@/lib/format";
 import {
@@ -59,6 +63,7 @@ export function ProjectMediaTab() {
       queryClient.invalidateQueries({ queryKey: ["media", project.id] }),
       queryClient.invalidateQueries({ queryKey: PROJECT_QUERY_KEYS.detail(project.id) }),
       queryClient.invalidateQueries({ queryKey: PROJECT_QUERY_KEYS.lists() }),
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEYS.all }),
     ]);
   };
 

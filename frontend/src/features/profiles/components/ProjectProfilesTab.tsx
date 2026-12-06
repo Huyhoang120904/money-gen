@@ -10,7 +10,11 @@ import { Input } from "@/components/ui/input";
 import { PageReveal } from "@/components/ui/motion-primitives";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast-context";
-import { PROJECT_QUERY_KEYS, type ProjectWorkspaceOutletContext } from "@/features/projects";
+import {
+  DASHBOARD_QUERY_KEYS,
+  PROJECT_QUERY_KEYS,
+  type ProjectWorkspaceOutletContext,
+} from "@/features/projects";
 import { isApiError } from "@/lib/api";
 import { formatShortDateVi } from "@/lib/format";
 import { STUDIO_SPRING } from "@/lib/motion";
@@ -213,6 +217,7 @@ export function ProjectProfilesTab() {
       queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEYS.all }),
       queryClient.invalidateQueries({ queryKey: PROJECT_QUERY_KEYS.detail(project.id) }),
       queryClient.invalidateQueries({ queryKey: PROJECT_QUERY_KEYS.lists() }),
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEYS.all }),
     ]);
   };
 

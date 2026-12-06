@@ -5,6 +5,7 @@ import {
   CircleAlert,
   Film,
   Layers,
+  LayoutDashboard,
   ListChecks,
   Pencil,
   RotateCcw,
@@ -94,11 +95,13 @@ export function ProjectWorkspacePage() {
     setDialogOpen(false);
   }
 
-  const activeTabValue = location.pathname.includes("/profiles")
+  const activeTabValue = /\/profiles(?:\/|$)/.test(location.pathname)
     ? "profiles"
-    : location.pathname.includes("/jobs")
+    : /\/jobs(?:\/|$)/.test(location.pathname)
       ? "jobs"
-      : "media";
+      : /\/media(?:\/|$)/.test(location.pathname)
+        ? "media"
+        : "overview";
 
   const tabClass = ({ isActive }: { isActive: boolean }) =>
     cn(
@@ -216,6 +219,12 @@ export function ProjectWorkspacePage() {
             className="rounded-full bg-primary"
           >
             <nav aria-label="Phân khu project" className="-mb-px flex flex-wrap gap-1">
+              <HighlightItem value="overview" asChild>
+                <NavLink to="." end className={tabClass}>
+                  <LayoutDashboard className="size-4" />
+                  <span>Tổng quan</span>
+                </NavLink>
+              </HighlightItem>
               <HighlightItem value="media" asChild>
                 <NavLink to="media" className={tabClass}>
                   <Film className="size-4" />

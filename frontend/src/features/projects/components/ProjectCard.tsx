@@ -51,7 +51,7 @@ export function ProjectCard({ project, busy, onEdit, onToggleArchive }: ProjectC
           </div>
 
           <Link
-            to={`/projects/${encodeURIComponent(project.id)}/media`}
+            to={`/projects/${encodeURIComponent(project.id)}`}
             className="mt-4 flex items-center justify-between gap-2 rounded-md text-foreground transition-colors hover:text-[var(--studio-accent-text)]"
           >
             <h3 className="truncate text-base font-semibold tracking-tight">{project.name}</h3>

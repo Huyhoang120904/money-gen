@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { StudioDrawer } from "@/components/ui/drawer";
 import { useToast } from "@/components/ui/toast-context";
 import { projectProfilesQueryOptions } from "@/features/profiles";
-import { PROJECT_QUERY_KEYS } from "@/features/projects";
+import { DASHBOARD_QUERY_KEYS, PROJECT_QUERY_KEYS } from "@/features/projects";
 import { isApiError } from "@/lib/api";
 import { jobsService, type HardwareProfile } from "@/services/jobs";
 import type { MediaItem } from "@/services/media";
@@ -54,6 +54,7 @@ export function EnqueueJobDialog({
         queryClient.invalidateQueries({ queryKey: ["media", projectId] }),
         queryClient.invalidateQueries({ queryKey: PROJECT_QUERY_KEYS.detail(projectId) }),
         queryClient.invalidateQueries({ queryKey: PROJECT_QUERY_KEYS.lists() }),
+        queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEYS.all }),
       ]);
       onClose();
       pushToast({

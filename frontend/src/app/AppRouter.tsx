@@ -1,5 +1,5 @@
 import { lazy } from "react";
-import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
+import { createBrowserRouter, RouterProvider } from "react-router";
 
 import { LazyRoute } from "@/app/LazyRoute";
 import { StudioLayout } from "@/components/layout/StudioShell";
@@ -8,6 +8,10 @@ import { DashboardPage } from "@/features/projects";
 const ProjectWorkspacePage = lazy(async () => {
   const mod = await import("@/features/projects/components/ProjectWorkspacePage");
   return { default: mod.ProjectWorkspacePage };
+});
+const ProjectDashboardTab = lazy(async () => {
+  const mod = await import("@/features/projects/components/ProjectDashboardTab");
+  return { default: mod.ProjectDashboardTab };
 });
 const ProjectMediaTab = lazy(async () => {
   const mod = await import("@/features/media/components/ProjectMediaTab");
@@ -60,7 +64,11 @@ const appRouter = createBrowserRouter([
         children: [
           {
             index: true,
-            element: <Navigate to="media" replace />,
+            element: (
+              <LazyRoute>
+                <ProjectDashboardTab />
+              </LazyRoute>
+            ),
           },
           {
             path: "media",

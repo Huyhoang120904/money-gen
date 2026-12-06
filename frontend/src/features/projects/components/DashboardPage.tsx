@@ -18,8 +18,14 @@ import { Input } from "@/components/ui/input";
 import { isApiError } from "@/lib/api";
 import { STUDIO_EASE_OUT, STUDIO_SPRING } from "@/lib/motion";
 import type { Project } from "@/services/projects";
-import { useCreateProject, useProjectsList, useUpdateProject } from "../hooks";
+import {
+  useCreateProject,
+  useGlobalDashboardSummary,
+  useProjectsList,
+  useUpdateProject,
+} from "../hooks";
 import type { CreateProjectWithStarterInput } from "../types";
+import { GlobalOverviewStrip } from "./GlobalOverviewStrip";
 import { ProjectCard } from "./ProjectCard";
 import { ProjectDialog } from "./ProjectDialog";
 import { ProjectsSkeleton } from "./ProjectsSkeleton";
@@ -49,6 +55,7 @@ export function DashboardPage() {
     page,
     pageSize: PAGE_SIZE,
   });
+  const summaryQuery = useGlobalDashboardSummary();
 
   const createProject = useCreateProject();
   const updateProject = useUpdateProject();
@@ -57,6 +64,9 @@ export function DashboardPage() {
   const total = projectsQuery.data?.total ?? 0;
   const totalPages = projectsQuery.data?.total_pages ?? 0;
   const totalActiveJobs = items.reduce((sum, item) => sum + item.active_jobs_count, 0);
+  const summary = summaryQuery.data;
+  const heroActiveProjects = summary?.projects.active ?? (archived ? 0 : total);
+  const heroActiveJobs = summary?.jobs.active ?? totalActiveJobs;
 
   function updateQueryParams(next: { q?: string; archived?: boolean; page?: number }) {
     const updated = new URLSearchParams(searchParams);
@@ -102,7 +112,7 @@ export function DashboardPage() {
     } else {
       const { project: created } = await createProject.mutateAsync(value);
       setDialogOpen(false);
-      void navigate(`/projects/${encodeURIComponent(created.id)}/media`);
+      void navigate(`/projects/${encodeURIComponent(created.id)}`);
     }
   }
 
@@ -127,9 +137,16 @@ export function DashboardPage() {
         </header>
 
         <StudioHeroBanner
-          totalProjects={total}
-          activeJobs={totalActiveJobs}
+          totalProjects={heroActiveProjects}
+          activeJobs={heroActiveJobs}
           onCreateProject={openCreateDialog}
+        />
+
+        <GlobalOverviewStrip
+          onCreateProject={openCreateDialog}
+          onFilterArchived={(nextArchived) =>
+            updateQueryParams({ archived: nextArchived, page: 1 })
+          }
         />
 
         <section aria-labelledby="projects-section-heading" className="space-y-4">
