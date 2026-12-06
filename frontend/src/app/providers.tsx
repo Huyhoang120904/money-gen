@@ -1,19 +1,18 @@
 import type { PropsWithChildren } from "react";
-import { MotionConfig } from "motion/react";
+import { AnimateUIProvider } from "@animate-ui/react/provider";
 
 import { ToastProvider } from "@/components/ui/toast";
-import { STUDIO_NORMAL } from "@/lib/motion";
 import { QueryProvider } from "@/lib/query";
 import { ThemeProvider } from "@/lib/theme/theme-provider";
 
 export function AppProviders({ children }: PropsWithChildren) {
   return (
-    <MotionConfig reducedMotion="user" transition={STUDIO_NORMAL}>
+    <AnimateUIProvider reducedMotion="user" tempo={1}>
       <ThemeProvider>
         <QueryProvider>
           <ToastProvider>{children}</ToastProvider>
         </QueryProvider>
       </ThemeProvider>
-    </MotionConfig>
+    </AnimateUIProvider>
   );
 }

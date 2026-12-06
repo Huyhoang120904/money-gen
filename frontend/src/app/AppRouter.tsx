@@ -2,6 +2,7 @@ import { lazy } from "react";
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 
 import { LazyRoute } from "@/app/LazyRoute";
+import { StudioLayout } from "@/components/layout/StudioShell";
 import { DashboardPage } from "@/features/projects";
 
 const ProjectWorkspacePage = lazy(async () => {
@@ -35,70 +36,75 @@ const NotFoundPage = lazy(async () => {
 
 const appRouter = createBrowserRouter([
   {
-    path: "/",
-    element: <DashboardPage />,
-  },
-  {
-    path: "/projects/:projectId/media/:mediaId/speakers",
-    element: (
-      <LazyRoute>
-        <MediaSpeakersPage />
-      </LazyRoute>
-    ),
-  },
-  {
-    path: "/projects/:projectId",
-    element: (
-      <LazyRoute>
-        <ProjectWorkspacePage />
-      </LazyRoute>
-    ),
+    element: <StudioLayout />,
     children: [
       {
-        index: true,
-        element: <Navigate to="media" replace />,
+        path: "/",
+        element: <DashboardPage />,
       },
       {
-        path: "media",
+        path: "/projects/:projectId/media/:mediaId/speakers",
         element: (
           <LazyRoute>
-            <ProjectMediaTab />
+            <MediaSpeakersPage />
           </LazyRoute>
         ),
       },
       {
-        path: "profiles",
+        path: "/projects/:projectId",
         element: (
           <LazyRoute>
-            <ProjectProfilesTab />
+            <ProjectWorkspacePage />
+          </LazyRoute>
+        ),
+        children: [
+          {
+            index: true,
+            element: <Navigate to="media" replace />,
+          },
+          {
+            path: "media",
+            element: (
+              <LazyRoute>
+                <ProjectMediaTab />
+              </LazyRoute>
+            ),
+          },
+          {
+            path: "profiles",
+            element: (
+              <LazyRoute>
+                <ProjectProfilesTab />
+              </LazyRoute>
+            ),
+          },
+          {
+            path: "jobs",
+            element: (
+              <LazyRoute>
+                <ProjectJobsTab />
+              </LazyRoute>
+            ),
+          },
+        ],
+      },
+      {
+        path: "/settings",
+        element: (
+          <LazyRoute>
+            <SettingsPage />
           </LazyRoute>
         ),
       },
       {
-        path: "jobs",
+        path: "*",
         element: (
           <LazyRoute>
-            <ProjectJobsTab />
+            <NotFoundPage />
           </LazyRoute>
         ),
       },
     ],
-  },
-  {
-    path: "/settings",
-    element: (
-      <LazyRoute>
-        <SettingsPage />
-      </LazyRoute>
-    ),
-  },
-  {
-    path: "*",
-    element: (
-      <LazyRoute>
-        <NotFoundPage />
-      </LazyRoute>
-    ),
   },
 ]);
 

@@ -11,7 +11,7 @@ import {
 import { motion } from "motion/react";
 import { useNavigate, useSearchParams } from "react-router";
 
-import { StudioShell } from "@/components/layout/StudioShell";
+import { useStudioBreadcrumbs } from "@/components/layout/studio-breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { isApiError } from "@/lib/api";
@@ -105,8 +105,10 @@ export function DashboardPage() {
     }
   }
 
+  useStudioBreadcrumbs([{ label: "Tổng quan" }]);
+
   return (
-    <StudioShell breadcrumbs={[{ label: "Tổng quan" }]}>
+    <>
       <div className="space-y-6">
         <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
           <div>
@@ -335,6 +337,6 @@ export function DashboardPage() {
         }}
         onSubmit={(value) => void handleDialogSubmit(value)}
       />
-    </StudioShell>
+    </>
   );
 }

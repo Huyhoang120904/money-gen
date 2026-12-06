@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { motion } from "motion/react";
+import { Fade } from "@animate-ui/react/primitives/effects/fade";
 
-import { STUDIO_NORMAL } from "@/lib/motion";
+import { STUDIO_EASE_OUT } from "@/lib/motion";
 
 interface PageRevealProps {
   children: ReactNode;
@@ -10,13 +10,13 @@ interface PageRevealProps {
 
 export function PageReveal({ children, className }: PageRevealProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={STUDIO_NORMAL}
+    <Fade
+      initialOpacity={0}
+      opacity={1}
+      transition={{ duration: 0.16, ease: STUDIO_EASE_OUT }}
       className={className}
     >
       {children}
-    </motion.div>
+    </Fade>
   );
 }

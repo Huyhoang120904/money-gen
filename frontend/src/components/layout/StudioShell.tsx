@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ChevronRight,
   Clapperboard,
@@ -19,8 +19,9 @@ import {
   Sun,
   X,
 } from "lucide-react";
-import { Link, NavLink, useLocation, useNavigate, useParams } from "react-router";
-import { AnimatePresence, motion } from "motion/react";
+import { Highlight, HighlightItem } from "@animate-ui/react/primitives/effects/highlight";
+import { ThemeToggler } from "@animate-ui/react/primitives/effects/theme-toggler";
+import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router";
 
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Button } from "@/components/ui/button";
@@ -30,21 +31,12 @@ import { useHealthStatus } from "@/features/health/hooks";
 import { ProjectDialog } from "@/features/projects/components/ProjectDialog";
 import { useCreateProject, useProjectsList } from "@/features/projects/hooks/use-projects";
 import type { CreateProjectWithStarterInput } from "@/features/projects/types";
-import { STUDIO_EXIT, STUDIO_FAST, STUDIO_SPRING } from "@/lib/motion";
+import { STUDIO_FAST, STUDIO_SPRING } from "@/lib/motion";
 import { useTheme } from "@/lib/theme/theme-context";
 import { cn } from "@/lib/utils";
+import { type BreadcrumbSegment, StudioBreadcrumbContext } from "./studio-breadcrumbs";
 
 const SIDEBAR_STORAGE_KEY = "dubbing-studio-sidebar-collapsed";
-
-export interface BreadcrumbSegment {
-  label: string;
-  to?: string;
-}
-
-interface StudioShellProps {
-  breadcrumbs?: BreadcrumbSegment[];
-  children: ReactNode;
-}
 
 function readInitialSidebarCollapsed(): boolean {
   if (typeof document !== "undefined") {
@@ -53,17 +45,22 @@ function readInitialSidebarCollapsed(): boolean {
   return false;
 }
 
-export function StudioShell({ breadcrumbs = [], children }: StudioShellProps) {
-  const { theme, toggleTheme } = useTheme();
+export function StudioLayout() {
+  const { theme, setTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
   const { projectId } = useParams<{ projectId?: string }>();
+  const [breadcrumbs, setBreadcrumbsState] = useState<BreadcrumbSegment[]>([]);
   const [collapsed, setCollapsed] = useState<boolean>(readInitialSidebarCollapsed);
   const [mobileOpenedPath, setMobileOpenedPath] = useState<string | null>(null);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [createSession, setCreateSession] = useState(0);
   const mobileOpen = mobileOpenedPath === location.pathname;
   const { health, isLoading, isBackendUp, isDbConnected, refresh } = useHealthStatus();
+
+  const setBreadcrumbs = useCallback((segments: BreadcrumbSegment[]) => {
+    setBreadcrumbsState(segments);
+  }, []);
 
   const createProject = useCreateProject();
   const { reset: resetCreateProject } = createProject;
@@ -79,6 +76,21 @@ export function StudioShell({ breadcrumbs = [], children }: StudioShellProps) {
   const activeProjectRecord = projectId
     ? recentItems.find((item) => item.id === projectId)
     : undefined;
+
+  const mainNavValue =
+    location.pathname === "/"
+      ? "home"
+      : location.pathname.startsWith("/settings")
+        ? "settings"
+        : null;
+
+  const projectNavValue = !projectId
+    ? null
+    : location.pathname.includes("/profiles")
+      ? "profiles"
+      : location.pathname.includes("/jobs")
+        ? "jobs"
+        : "media";
 
   useEffect(() => {
     document.documentElement.setAttribute("data-sidebar", collapsed ? "collapsed" : "expanded");
@@ -166,7 +178,7 @@ export function StudioShell({ breadcrumbs = [], children }: StudioShellProps) {
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     cn(
-      "group relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors",
+      "group relative z-10 flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors",
       isActive
         ? "text-accent-foreground"
         : "text-muted-foreground hover:bg-[var(--studio-surface-hover)] hover:text-foreground",
@@ -249,42 +261,30 @@ export function StudioShell({ breadcrumbs = [], children }: StudioShellProps) {
           >
             Không gian chính
           </p>
-          <nav aria-label="Điều hướng chính" className="grid gap-1">
-            <NavLink to="/" end className={navLinkClass} title="Tổng quan">
-              {({ isActive }) => (
-                <>
-                  {isActive && (
-                    <motion.span
-                      layoutId="studio-sidebar-main-pill"
-                      transition={STUDIO_SPRING}
-                      className="pointer-events-none absolute inset-0 rounded-lg border border-[var(--studio-accent-border)] bg-accent"
-                    />
-                  )}
-                  <span className="relative z-10 flex items-center gap-3">
-                    <Home className="size-4 shrink-0" />
-                    <span className={cn(collapsed && "lg:hidden")}>Tổng quan</span>
-                  </span>
-                </>
-              )}
-            </NavLink>
-            <NavLink to="/settings" className={navLinkClass} title="Cài đặt">
-              {({ isActive }) => (
-                <>
-                  {isActive && (
-                    <motion.span
-                      layoutId="studio-sidebar-main-pill"
-                      transition={STUDIO_SPRING}
-                      className="pointer-events-none absolute inset-0 rounded-lg border border-[var(--studio-accent-border)] bg-accent"
-                    />
-                  )}
-                  <span className="relative z-10 flex items-center gap-3">
-                    <Settings2 className="size-4 shrink-0" />
-                    <span className={cn(collapsed && "lg:hidden")}>Cài đặt</span>
-                  </span>
-                </>
-              )}
-            </NavLink>
-          </nav>
+          <Highlight
+            mode="parent"
+            controlledItems
+            value={mainNavValue}
+            click={false}
+            exitDelay={0}
+            transition={STUDIO_SPRING}
+            className="rounded-lg border border-[var(--studio-accent-border)] bg-accent"
+          >
+            <nav aria-label="Điều hướng chính" className="grid gap-1">
+              <HighlightItem value="home" asChild>
+                <NavLink to="/" end className={navLinkClass} title="Tổng quan">
+                  <Home className="size-4 shrink-0" />
+                  <span className={cn(collapsed && "lg:hidden")}>Tổng quan</span>
+                </NavLink>
+              </HighlightItem>
+              <HighlightItem value="settings" asChild>
+                <NavLink to="/settings" className={navLinkClass} title="Cài đặt">
+                  <Settings2 className="size-4 shrink-0" />
+                  <span className={cn(collapsed && "lg:hidden")}>Cài đặt</span>
+                </NavLink>
+              </HighlightItem>
+            </nav>
+          </Highlight>
         </div>
 
         {projectId && (
@@ -298,71 +298,48 @@ export function StudioShell({ breadcrumbs = [], children }: StudioShellProps) {
             >
               {activeProjectRecord?.name ?? "Trong project"}
             </p>
-            <nav aria-label="Điều hướng project" className="grid gap-1">
-              <NavLink
-                to={`/projects/${encodeURIComponent(projectId)}/media`}
-                className={navLinkClass}
-                title="Media"
-              >
-                {({ isActive }) => (
-                  <>
-                    {isActive && (
-                      <motion.span
-                        layoutId="studio-sidebar-project-pill"
-                        transition={STUDIO_SPRING}
-                        className="pointer-events-none absolute inset-0 rounded-lg border border-[var(--studio-accent-border)] bg-accent"
-                      />
-                    )}
-                    <span className="relative z-10 flex items-center gap-3">
-                      <Film className="size-4 shrink-0" />
-                      <span className={cn(collapsed && "lg:hidden")}>Media & Nguồn</span>
-                    </span>
-                  </>
-                )}
-              </NavLink>
-              <NavLink
-                to={`/projects/${encodeURIComponent(projectId)}/profiles`}
-                className={navLinkClass}
-                title="Profiles"
-              >
-                {({ isActive }) => (
-                  <>
-                    {isActive && (
-                      <motion.span
-                        layoutId="studio-sidebar-project-pill"
-                        transition={STUDIO_SPRING}
-                        className="pointer-events-none absolute inset-0 rounded-lg border border-[var(--studio-accent-border)] bg-accent"
-                      />
-                    )}
-                    <span className="relative z-10 flex items-center gap-3">
-                      <Layers className="size-4 shrink-0" />
-                      <span className={cn(collapsed && "lg:hidden")}>Profiles xử lý</span>
-                    </span>
-                  </>
-                )}
-              </NavLink>
-              <NavLink
-                to={`/projects/${encodeURIComponent(projectId)}/jobs`}
-                className={navLinkClass}
-                title="Jobs"
-              >
-                {({ isActive }) => (
-                  <>
-                    {isActive && (
-                      <motion.span
-                        layoutId="studio-sidebar-project-pill"
-                        transition={STUDIO_SPRING}
-                        className="pointer-events-none absolute inset-0 rounded-lg border border-[var(--studio-accent-border)] bg-accent"
-                      />
-                    )}
-                    <span className="relative z-10 flex items-center gap-3">
-                      <ListChecks className="size-4 shrink-0" />
-                      <span className={cn(collapsed && "lg:hidden")}>Hàng đợi Jobs</span>
-                    </span>
-                  </>
-                )}
-              </NavLink>
-            </nav>
+            <Highlight
+              mode="parent"
+              controlledItems
+              value={projectNavValue}
+              click={false}
+              exitDelay={0}
+              transition={STUDIO_SPRING}
+              className="rounded-lg border border-[var(--studio-accent-border)] bg-accent"
+            >
+              <nav aria-label="Điều hướng project" className="grid gap-1">
+                <HighlightItem value="media" asChild>
+                  <NavLink
+                    to={`/projects/${encodeURIComponent(projectId)}/media`}
+                    className={navLinkClass}
+                    title="Media"
+                  >
+                    <Film className="size-4 shrink-0" />
+                    <span className={cn(collapsed && "lg:hidden")}>Media & Nguồn</span>
+                  </NavLink>
+                </HighlightItem>
+                <HighlightItem value="profiles" asChild>
+                  <NavLink
+                    to={`/projects/${encodeURIComponent(projectId)}/profiles`}
+                    className={navLinkClass}
+                    title="Profiles"
+                  >
+                    <Layers className="size-4 shrink-0" />
+                    <span className={cn(collapsed && "lg:hidden")}>Profiles xử lý</span>
+                  </NavLink>
+                </HighlightItem>
+                <HighlightItem value="jobs" asChild>
+                  <NavLink
+                    to={`/projects/${encodeURIComponent(projectId)}/jobs`}
+                    className={navLinkClass}
+                    title="Jobs"
+                  >
+                    <ListChecks className="size-4 shrink-0" />
+                    <span className={cn(collapsed && "lg:hidden")}>Hàng đợi Jobs</span>
+                  </NavLink>
+                </HighlightItem>
+              </nav>
+            </Highlight>
           </div>
         )}
 
@@ -406,47 +383,58 @@ export function StudioShell({ breadcrumbs = [], children }: StudioShellProps) {
               <span>Tạo project đầu tiên</span>
             </button>
           ) : (
-            <nav aria-label="Dự án gần đây" className="grid gap-1">
-              {recentItems.map((item) => {
-                const isSelected = projectId === item.id;
-                return (
-                  <Link
-                    key={item.id}
-                    to={`/projects/${encodeURIComponent(item.id)}/media`}
-                    title={item.name}
-                    className={cn(
-                      "flex h-9 items-center justify-between gap-2 rounded-lg border px-2.5 text-xs transition-colors",
-                      isSelected
-                        ? "border-[var(--studio-accent-border)] bg-accent font-medium text-accent-foreground"
-                        : "border-transparent text-muted-foreground hover:bg-[var(--studio-surface-hover)] hover:text-foreground",
-                    )}
-                  >
-                    <span className="flex min-w-0 items-center gap-2">
-                      <Clapperboard className="size-3.5 shrink-0" />
-                      <span className="truncate">{item.name}</span>
-                    </span>
-                    {item.active_jobs_count > 0 ? (
-                      <span
-                        className="size-1.5 shrink-0 rounded-full bg-[var(--studio-cyan-signal)]"
-                        title={`${item.active_jobs_count} job đang xử lý`}
-                      />
-                    ) : item.media_count > 0 ? (
-                      <span className="shrink-0 font-mono text-xs tabular-nums opacity-75">
-                        {item.media_count}
-                      </span>
-                    ) : null}
-                  </Link>
-                );
-              })}
-              {totalActiveProjects > recentItems.length && (
-                <Link
-                  to="/"
-                  className="px-3 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  Xem tất cả ({totalActiveProjects})
-                </Link>
-              )}
-            </nav>
+            <Highlight
+              mode="parent"
+              controlledItems
+              value={projectId ?? null}
+              click={false}
+              exitDelay={0}
+              transition={STUDIO_SPRING}
+              className="rounded-lg border border-[var(--studio-accent-border)] bg-accent"
+            >
+              <nav aria-label="Dự án gần đây" className="grid gap-1">
+                {recentItems.map((item) => {
+                  const isSelected = projectId === item.id;
+                  return (
+                    <HighlightItem key={item.id} value={item.id} asChild>
+                      <Link
+                        to={`/projects/${encodeURIComponent(item.id)}/media`}
+                        title={item.name}
+                        className={cn(
+                          "relative z-10 flex h-9 items-center justify-between gap-2 rounded-lg px-2.5 text-xs transition-colors",
+                          isSelected
+                            ? "font-medium text-accent-foreground"
+                            : "text-muted-foreground hover:bg-[var(--studio-surface-hover)] hover:text-foreground",
+                        )}
+                      >
+                        <span className="flex min-w-0 items-center gap-2">
+                          <Clapperboard className="size-3.5 shrink-0" />
+                          <span className="truncate">{item.name}</span>
+                        </span>
+                        {item.active_jobs_count > 0 ? (
+                          <span
+                            className="size-1.5 shrink-0 rounded-full bg-[var(--studio-cyan-signal)]"
+                            title={`${item.active_jobs_count} job đang xử lý`}
+                          />
+                        ) : item.media_count > 0 ? (
+                          <span className="shrink-0 font-mono text-xs tabular-nums opacity-75">
+                            {item.media_count}
+                          </span>
+                        ) : null}
+                      </Link>
+                    </HighlightItem>
+                  );
+                })}
+              </nav>
+            </Highlight>
+          )}
+          {totalActiveProjects > recentItems.length && (
+            <Link
+              to="/"
+              className="block px-3 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Xem tất cả ({totalActiveProjects})
+            </Link>
           )}
         </div>
       </div>
@@ -507,150 +495,174 @@ export function StudioShell({ breadcrumbs = [], children }: StudioShellProps) {
   );
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      {/* Mobile Drawer Backdrop */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            aria-hidden="true"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1, transition: STUDIO_FAST }}
-            exit={{ opacity: 0, transition: STUDIO_EXIT }}
-            onClick={() => setMobileOpenedPath(null)}
-            className="fixed inset-0 z-30 bg-[var(--studio-backdrop)] lg:hidden"
-          />
-        )}
-      </AnimatePresence>
+    <StudioBreadcrumbContext.Provider value={{ setBreadcrumbs }}>
+      <div className="min-h-screen bg-background text-foreground">
+        {/* Mobile Drawer Backdrop */}
+        <div
+          aria-hidden="true"
+          onClick={() => setMobileOpenedPath(null)}
+          className={cn(
+            "fixed inset-0 z-30 bg-[var(--studio-backdrop)] transition-opacity duration-150 lg:hidden",
+            mobileOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
+          )}
+        />
 
-      {/* Sidebar */}
-      <aside
-        id="studio-sidebar"
-        aria-label="Thanh bên điều hướng"
-        className={cn(
-          "fixed inset-y-0 left-0 z-40 border-r border-sidebar-border bg-sidebar transition-[width,transform] duration-200 ease-out",
-          collapsed
-            ? "lg:w-[var(--studio-sidebar-collapsed-width)]"
-            : "lg:w-[var(--studio-sidebar-width)]",
-          "w-[var(--studio-sidebar-width)]",
-          mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
-        )}
-      >
-        {sidebarContent}
-      </aside>
+        {/* Persistent Sidebar */}
+        <aside
+          id="studio-sidebar"
+          aria-label="Thanh bên điều hướng"
+          className={cn(
+            "fixed inset-y-0 left-0 z-40 border-r border-sidebar-border bg-sidebar transition-[width,transform] duration-200 ease-out",
+            collapsed
+              ? "lg:w-[var(--studio-sidebar-collapsed-width)]"
+              : "lg:w-[var(--studio-sidebar-width)]",
+            "w-[var(--studio-sidebar-width)]",
+            mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
+          )}
+        >
+          {sidebarContent}
+        </aside>
 
-      {/* Main Content Area */}
-      <div
-        className={cn(
-          "min-h-screen min-w-0 transition-[padding-left] duration-200 ease-out",
-          collapsed
-            ? "lg:pl-[var(--studio-sidebar-collapsed-width)]"
-            : "lg:pl-[var(--studio-sidebar-width)]",
-        )}
-      >
-        <header className="sticky top-0 z-20 flex h-[var(--studio-topbar-height)] items-center justify-between gap-4 border-b border-border bg-[var(--studio-topbar-bg)] px-4 backdrop-blur-md sm:px-8">
-          <div className="flex min-w-0 items-center gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              size="icon-sm"
-              className="lg:hidden"
-              onClick={() => setMobileOpenedPath(location.pathname)}
-              aria-label="Mở menu điều hướng"
-            >
-              <Menu className="size-4" />
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="icon-sm"
-              className="hidden lg:inline-flex"
-              onClick={() => setCollapsed((prev) => !prev)}
-              aria-label={collapsed ? "Mở rộng thanh bên (Ctrl+B)" : "Thu gọn thanh bên (Ctrl+B)"}
-              aria-expanded={!collapsed}
-              aria-controls="studio-sidebar"
-              title={collapsed ? "Mở rộng thanh bên (Ctrl+B)" : "Thu gọn thanh bên (Ctrl+B)"}
-            >
-              {collapsed ? (
-                <PanelLeftOpen className="size-4" />
-              ) : (
-                <PanelLeftClose className="size-4" />
-              )}
-            </Button>
-
-            <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
-              <Link
-                to="/"
-                className="truncate text-muted-foreground transition-colors hover:text-foreground"
+        {/* Main Content Area */}
+        <div
+          className={cn(
+            "min-h-screen min-w-0 transition-[padding-left] duration-200 ease-out",
+            collapsed
+              ? "lg:pl-[var(--studio-sidebar-collapsed-width)]"
+              : "lg:pl-[var(--studio-sidebar-width)]",
+          )}
+        >
+          <header className="sticky top-0 z-20 flex h-[var(--studio-topbar-height)] items-center justify-between gap-4 border-b border-border bg-[var(--studio-topbar-bg)] px-4 backdrop-blur-md sm:px-8">
+            <div className="flex min-w-0 items-center gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-sm"
+                className="lg:hidden"
+                onClick={() => setMobileOpenedPath(location.pathname)}
+                aria-label="Mở menu điều hướng"
               >
-                Không gian làm việc
-              </Link>
-              {breadcrumbs.map((crumb, idx) => (
-                <span key={`${crumb.label}-${idx}`} className="flex min-w-0 items-center gap-1.5">
-                  <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" />
-                  {crumb.to ? (
-                    <Link
-                      to={crumb.to}
-                      className="truncate text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      {crumb.label}
-                    </Link>
-                  ) : (
-                    <span className="truncate font-semibold text-foreground">{crumb.label}</span>
-                  )}
-                </span>
-              ))}
-            </nav>
-          </div>
+                <Menu className="size-4" />
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-sm"
+                className="hidden lg:inline-flex"
+                onClick={() => setCollapsed((prev) => !prev)}
+                aria-label={collapsed ? "Mở rộng thanh bên (Ctrl+B)" : "Thu gọn thanh bên (Ctrl+B)"}
+                aria-expanded={!collapsed}
+                aria-controls="studio-sidebar"
+                title={collapsed ? "Mở rộng thanh bên (Ctrl+B)" : "Thu gọn thanh bên (Ctrl+B)"}
+              >
+                {collapsed ? (
+                  <PanelLeftOpen className="size-4" />
+                ) : (
+                  <PanelLeftClose className="size-4" />
+                )}
+              </Button>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={focusSearchInput}
-              className="hidden h-8 items-center gap-2 rounded-lg border border-border bg-[var(--studio-surface-inset)] px-2.5 text-xs text-muted-foreground transition-colors hover:border-[var(--studio-border-strong)] hover:text-foreground sm:inline-flex"
-              aria-label="Tìm nhanh (Ctrl+K)"
-              title="Tìm nhanh (Ctrl+K)"
-            >
-              <Search className="size-3.5" />
-              <span>Tìm kiếm</span>
-              <kbd className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
-                Ctrl K
-              </kbd>
-            </button>
+              <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
+                <Link
+                  to="/"
+                  className="truncate text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  Không gian làm việc
+                </Link>
+                {breadcrumbs.map((crumb, idx) => (
+                  <span key={`${crumb.label}-${idx}`} className="flex min-w-0 items-center gap-1.5">
+                    <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" />
+                    {crumb.to ? (
+                      <Link
+                        to={crumb.to}
+                        className="truncate text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        {crumb.label}
+                      </Link>
+                    ) : (
+                      <span className="truncate font-semibold text-foreground">{crumb.label}</span>
+                    )}
+                  </span>
+                ))}
+              </nav>
+            </div>
 
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={toggleTheme}
-              aria-label={
-                theme === "dark" ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"
-              }
-              aria-pressed={theme === "light"}
-              title={theme === "dark" ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}
-              className="gap-1.5"
-            >
-              {theme === "dark" ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
-              <span className="hidden sm:inline">{theme === "dark" ? "Sáng" : "Tối"}</span>
-            </Button>
-          </div>
-        </header>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={focusSearchInput}
+                className="hidden h-8 items-center gap-2 rounded-lg border border-border bg-[var(--studio-surface-inset)] px-2.5 text-xs text-muted-foreground transition-colors hover:border-[var(--studio-border-strong)] hover:text-foreground sm:inline-flex"
+                aria-label="Tìm nhanh (Ctrl+K)"
+                title="Tìm nhanh (Ctrl+K)"
+              >
+                <Search className="size-3.5" />
+                <span>Tìm kiếm</span>
+                <kbd className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
+                  Ctrl K
+                </kbd>
+              </button>
 
-        <main className="mx-auto w-full max-w-[var(--studio-content-max-width)] px-4 py-6 sm:px-8 sm:py-8">
-          <PageReveal key={location.pathname}>{children}</PageReveal>
-        </main>
+              <ThemeToggler
+                theme={theme}
+                resolvedTheme={theme}
+                direction="ltr"
+                setTheme={(next) => {
+                  if (next === "dark" || next === "light") {
+                    setTheme(next);
+                  }
+                }}
+              >
+                {({ resolved, toggleTheme }) => (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => toggleTheme(resolved === "dark" ? "light" : "dark")}
+                    aria-label={
+                      resolved === "dark"
+                        ? "Chuyển sang giao diện sáng"
+                        : "Chuyển sang giao diện tối"
+                    }
+                    aria-pressed={resolved === "light"}
+                    title={
+                      resolved === "dark"
+                        ? "Chuyển sang giao diện sáng"
+                        : "Chuyển sang giao diện tối"
+                    }
+                    className="gap-1.5"
+                    style={{ transitionDuration: `${STUDIO_FAST.duration * 1000}ms` }}
+                  >
+                    {resolved === "dark" ? (
+                      <Sun className="size-3.5" />
+                    ) : (
+                      <Moon className="size-3.5" />
+                    )}
+                    <span className="hidden sm:inline">{resolved === "dark" ? "Sáng" : "Tối"}</span>
+                  </Button>
+                )}
+              </ThemeToggler>
+            </div>
+          </header>
+
+          <main className="mx-auto w-full max-w-[var(--studio-content-max-width)] px-4 py-6 sm:px-8 sm:py-8">
+            <PageReveal key={location.pathname}>
+              <Outlet />
+            </PageReveal>
+          </main>
+        </div>
+
+        <ProjectDialog
+          open={createDialogOpen}
+          formKey={`sidebar-new-${createSession}`}
+          busy={createProject.isPending}
+          error={createProject.error}
+          onClose={() => {
+            setCreateDialogOpen(false);
+            resetCreateProject();
+          }}
+          onSubmit={(value) => void handleCreateProject(value)}
+        />
       </div>
-
-      <ProjectDialog
-        open={createDialogOpen}
-        formKey={`sidebar-new-${createSession}`}
-        busy={createProject.isPending}
-        error={createProject.error}
-        onClose={() => {
-          setCreateDialogOpen(false);
-          resetCreateProject();
-        }}
-        onSubmit={(value) => void handleCreateProject(value)}
-      />
-    </div>
+    </StudioBreadcrumbContext.Provider>
   );
 }

@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { StudioShell } from "@/components/layout/StudioShell";
+import { useStudioBreadcrumbs } from "@/components/layout/studio-breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -277,45 +277,44 @@ function SettingsForm({ value }: { value: AppSettings }) {
 }
 
 export function SettingsPage() {
+  useStudioBreadcrumbs([{ label: "Cài đặt" }]);
   const settingsQuery = useQuery(settingsQueryOptions());
 
   return (
-    <StudioShell breadcrumbs={[{ label: "Cài đặt" }]}>
-      <div className="space-y-6">
-        <header className="border-b border-border pb-5">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            Cài đặt hệ thống
-          </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            Cấu hình thư mục đọc/xuất trên máy backend và thiết bị xử lý mặc định.
+    <div className="space-y-6">
+      <header className="border-b border-border pb-5">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          Cài đặt hệ thống
+        </h1>
+        <p className="mt-1.5 text-sm text-muted-foreground">
+          Cấu hình thư mục đọc/xuất trên máy backend và thiết bị xử lý mặc định.
+        </p>
+      </header>
+
+      {settingsQuery.isPending && (
+        <div className="max-w-3xl space-y-5" aria-busy="true">
+          <Skeleton className="h-64 w-full rounded-2xl" />
+          <Skeleton className="h-52 w-full rounded-2xl" />
+        </div>
+      )}
+
+      {settingsQuery.isError && (
+        <div className="max-w-xl rounded-xl border border-[var(--studio-danger-border)] bg-card p-6">
+          <h2 className="text-base font-semibold text-foreground">Không đọc được cài đặt</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {isApiError(settingsQuery.error)
+              ? settingsQuery.error.message
+              : "Backend chưa phản hồi."}
           </p>
-        </header>
+          <Button className="mt-4" onClick={() => void settingsQuery.refetch()}>
+            Thử lại
+          </Button>
+        </div>
+      )}
 
-        {settingsQuery.isPending && (
-          <div className="max-w-3xl space-y-5" aria-busy="true">
-            <Skeleton className="h-64 w-full rounded-2xl" />
-            <Skeleton className="h-52 w-full rounded-2xl" />
-          </div>
-        )}
-
-        {settingsQuery.isError && (
-          <div className="max-w-xl rounded-xl border border-[var(--studio-danger-border)] bg-card p-6">
-            <h2 className="text-base font-semibold text-foreground">Không đọc được cài đặt</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {isApiError(settingsQuery.error)
-                ? settingsQuery.error.message
-                : "Backend chưa phản hồi."}
-            </p>
-            <Button className="mt-4" onClick={() => void settingsQuery.refetch()}>
-              Thử lại
-            </Button>
-          </div>
-        )}
-
-        {settingsQuery.isSuccess && (
-          <SettingsForm key={settingsQuery.data.output_directory} value={settingsQuery.data} />
-        )}
-      </div>
-    </StudioShell>
+      {settingsQuery.isSuccess && (
+        <SettingsForm key={settingsQuery.data.output_directory} value={settingsQuery.data} />
+      )}
+    </div>
   );
 }
