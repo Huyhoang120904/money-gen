@@ -1,7 +1,8 @@
-import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import { Dialog } from "@animate-ui/react/primitives/base-ui/dialog";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { STUDIO_EASE_EXIT, STUDIO_EASE_OUT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 interface StudioDialogProps {
@@ -24,13 +25,19 @@ export function StudioDialog({
   children,
 }: StudioDialogProps) {
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
-      <DialogPrimitive.Portal>
-        <DialogPrimitive.Backdrop className="fixed inset-0 z-40 bg-[var(--studio-backdrop)] backdrop-blur-[2px] transition-opacity duration-150 data-starting-style:opacity-0 data-ending-style:opacity-0" />
-        <DialogPrimitive.Viewport className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4 sm:p-6">
-          <DialogPrimitive.Popup
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Backdrop
+          transition={{ duration: 0.18, ease: STUDIO_EASE_OUT }}
+          exitTransition={{ duration: 0.14, ease: STUDIO_EASE_EXIT }}
+          className="fixed inset-0 z-40 bg-[var(--studio-backdrop)]"
+        />
+        <Dialog.Viewport className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4 sm:p-6">
+          <Dialog.Popup
+            transition={{ duration: 0.2, ease: STUDIO_EASE_OUT }}
+            exitTransition={{ duration: 0.14, ease: STUDIO_EASE_EXIT }}
             className={cn(
-              "relative w-full rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-[var(--studio-shadow-dialog)] transition-all duration-150 data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0",
+              "relative w-full rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-[var(--studio-shadow-dialog)] outline-none",
               maxWidthClass,
             )}
           >
@@ -42,27 +49,27 @@ export function StudioDialog({
                   </div>
                 )}
                 <div className="min-w-0">
-                  <DialogPrimitive.Title className="text-lg font-semibold tracking-tight text-foreground">
+                  <Dialog.Title className="text-lg font-semibold tracking-tight text-foreground">
                     {title}
-                  </DialogPrimitive.Title>
+                  </Dialog.Title>
                   {description && (
-                    <DialogPrimitive.Description className="mt-1 text-sm text-muted-foreground">
+                    <Dialog.Description className="mt-1 text-sm text-muted-foreground">
                       {description}
-                    </DialogPrimitive.Description>
+                    </Dialog.Description>
                   )}
                 </div>
               </div>
-              <DialogPrimitive.Close
+              <Dialog.Close
                 aria-label="Đóng hộp thoại"
                 className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-background/60 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 <X className="size-4" />
-              </DialogPrimitive.Close>
+              </Dialog.Close>
             </div>
             <div className="mt-5">{children}</div>
-          </DialogPrimitive.Popup>
-        </DialogPrimitive.Viewport>
-      </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+          </Dialog.Popup>
+        </Dialog.Viewport>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

@@ -1,17 +1,12 @@
-import { useCallback, useRef, useState, type PropsWithChildren } from "react";
+import { useCallback, type PropsWithChildren } from "react";
+import { Toast } from "@animate-ui/react/primitives/base-ui/toast";
 import { CheckCircle2, CircleAlert, Info, X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
 
-import { STUDIO_EXIT, STUDIO_NORMAL } from "@/lib/motion";
+import { STUDIO_EASE_EXIT, STUDIO_EASE_OUT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { ToastContext, type ToastInput, type ToastTone } from "./toast-context";
 
-interface ToastEntry extends Required<Pick<ToastInput, "title" | "tone">> {
-  id: string;
-  description?: string;
-}
-
-function ToastIcon({ tone }: { tone: ToastTone }) {
+function ToastIcon({ tone }: { tone: string | undefined }) {
   if (tone === "success") {
     return (
       <CheckCircle2 className="size-4 shrink-0 text-[var(--studio-ok-ink)]" aria-hidden="true" />
@@ -25,74 +20,87 @@ function ToastIcon({ tone }: { tone: ToastTone }) {
   return <Info className="size-4 shrink-0 text-[var(--studio-cyan-ink)]" aria-hidden="true" />;
 }
 
-export function ToastProvider({ children }: PropsWithChildren) {
-  const [items, setItems] = useState<ToastEntry[]>([]);
-  const timersRef = useRef<Map<string, number>>(new Map());
+function ToastViewportList() {
+  const { toasts } = Toast.useToastManager();
 
-  const dismiss = useCallback((id: string) => {
-    const timer = timersRef.current.get(id);
-    if (timer !== undefined) {
-      window.clearTimeout(timer);
-      timersRef.current.delete(id);
-    }
-    setItems((prev) => prev.filter((item) => item.id !== id));
-  }, []);
+  return (
+    <Toast.Portal>
+      <Toast.Viewport
+        aria-label="Thông báo hệ thống"
+        className="fixed right-4 bottom-4 z-50 flex w-full max-w-sm flex-col gap-2 outline-none"
+      >
+        {toasts.map((toast) => {
+          const tone = (toast.type as ToastTone | undefined) ?? "info";
+          return (
+            <Toast.Root
+              key={toast.id}
+              toast={toast}
+              swipeDirection={["right", "down"]}
+              transition={{ duration: 0.22, ease: STUDIO_EASE_OUT }}
+              exitTransition={{ duration: 0.16, ease: STUDIO_EASE_EXIT }}
+              className={cn(
+                "relative overflow-hidden rounded-xl border bg-popover p-3.5 text-sm text-popover-foreground shadow-[var(--studio-shadow-float)] select-none",
+                tone === "success" && "border-[var(--studio-ok-border)]",
+                tone === "error" && "border-[var(--studio-danger-border)]",
+                tone === "info" && "border-border",
+              )}
+            >
+              <Toast.Content className="flex items-start gap-3">
+                <div data-slot="toast-icon" className="mt-0.5 shrink-0">
+                  <ToastIcon tone={tone} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  {toast.title && (
+                    <Toast.Title className="font-medium text-foreground">{toast.title}</Toast.Title>
+                  )}
+                  {toast.description && (
+                    <Toast.Description className="mt-0.5 text-xs text-muted-foreground">
+                      {toast.description}
+                    </Toast.Description>
+                  )}
+                </div>
+                <Toast.Close
+                  aria-label="Đóng thông báo"
+                  className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                >
+                  <X className="size-3.5" />
+                </Toast.Close>
+              </Toast.Content>
+            </Toast.Root>
+          );
+        })}
+      </Toast.Viewport>
+    </Toast.Portal>
+  );
+}
+
+function ToastBridge({ children }: PropsWithChildren) {
+  const manager = Toast.useToastManager();
 
   const pushToast = useCallback(
     ({ title, description, tone = "info", durationMs = 4200 }: ToastInput) => {
-      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      setItems((prev) => [...prev.slice(-3), { id, title, description, tone }]);
-      const timer = window.setTimeout(() => dismiss(id), durationMs);
-      timersRef.current.set(id, timer);
+      manager.add({
+        title,
+        description,
+        type: tone,
+        timeout: durationMs,
+      });
     },
-    [dismiss],
+    [manager],
   );
 
   return (
     <ToastContext.Provider value={{ pushToast }}>
       {children}
-      <div
-        aria-live="polite"
-        aria-label="Thông báo hệ thống"
-        className="pointer-events-none fixed right-4 bottom-4 z-50 flex w-full max-w-sm flex-col gap-2"
-      >
-        <AnimatePresence mode="popLayout" initial={false}>
-          {items.map((item) => (
-            <motion.div
-              key={item.id}
-              layout
-              initial={{ opacity: 0, x: 24, scale: 0.98 }}
-              animate={{ opacity: 1, x: 0, scale: 1, transition: STUDIO_NORMAL }}
-              exit={{ opacity: 0, x: 20, scale: 0.98, transition: STUDIO_EXIT }}
-              role={item.tone === "error" ? "alert" : "status"}
-              className={cn(
-                "pointer-events-auto flex items-start gap-3 rounded-xl border bg-popover p-3.5 text-sm text-popover-foreground shadow-[var(--studio-shadow-float)]",
-                item.tone === "success" && "border-[var(--studio-ok-border)]",
-                item.tone === "error" && "border-[var(--studio-danger-border)]",
-                item.tone === "info" && "border-border",
-              )}
-            >
-              <div className="mt-0.5">
-                <ToastIcon tone={item.tone} />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="font-medium text-foreground">{item.title}</p>
-                {item.description && (
-                  <p className="mt-0.5 text-xs text-muted-foreground">{item.description}</p>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => dismiss(item.id)}
-                aria-label="Đóng thông báo"
-                className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-              >
-                <X className="size-3.5" />
-              </button>
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </div>
+      <ToastViewportList />
     </ToastContext.Provider>
+  );
+}
+
+export function ToastProvider({ children }: PropsWithChildren) {
+  return (
+    <Toast.Provider timeout={4200} limit={4} progressBar>
+      <ToastBridge>{children}</ToastBridge>
+    </Toast.Provider>
   );
 }

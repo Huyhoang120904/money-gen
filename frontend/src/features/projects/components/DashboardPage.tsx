@@ -8,14 +8,15 @@ import {
   Plus,
   Search,
 } from "lucide-react";
-import { motion } from "motion/react";
+import { Fade } from "@animate-ui/react/primitives/effects/fade";
+import { Highlight, HighlightItem } from "@animate-ui/react/primitives/effects/highlight";
 import { useNavigate, useSearchParams } from "react-router";
 
 import { useStudioBreadcrumbs } from "@/components/layout/studio-breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { isApiError } from "@/lib/api";
-import { STUDIO_EASE_OUT, STUDIO_SPRING, staggerDelay } from "@/lib/motion";
+import { STUDIO_EASE_OUT, STUDIO_SPRING } from "@/lib/motion";
 import type { Project } from "@/services/projects";
 import { useCreateProject, useProjectsList, useUpdateProject } from "../hooks";
 import type { CreateProjectWithStarterInput } from "../types";
@@ -163,53 +164,51 @@ export function DashboardPage() {
                 />
               </div>
 
-              <div
-                role="group"
-                aria-label="Lọc trạng thái project"
-                className="inline-flex h-9 rounded-lg border border-border bg-[var(--studio-surface-inset)] p-0.5"
+              <Highlight
+                mode="parent"
+                controlledItems
+                value={archived ? "archived" : "active"}
+                click={false}
+                exitDelay={0}
+                transition={STUDIO_SPRING}
+                className="rounded-md bg-card"
               >
-                <button
-                  type="button"
-                  aria-pressed={!archived}
-                  onClick={() => updateQueryParams({ archived: false, page: 1 })}
-                  className={
-                    !archived
-                      ? "relative rounded-md px-3 text-xs font-semibold text-foreground"
-                      : "relative rounded-md px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-                  }
+                <div
+                  role="group"
+                  aria-label="Lọc trạng thái project"
+                  className="inline-flex h-9 rounded-lg border border-border bg-[var(--studio-surface-inset)] p-0.5"
                 >
-                  {!archived && (
-                    <motion.span
-                      layoutId="dashboard-archive-pill"
-                      transition={STUDIO_SPRING}
-                      className="pointer-events-none absolute inset-0 rounded-md bg-card"
-                    />
-                  )}
-                  <span className="relative z-10">Hoạt động</span>
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={archived}
-                  onClick={() => updateQueryParams({ archived: true, page: 1 })}
-                  className={
-                    archived
-                      ? "relative inline-flex items-center gap-1.5 rounded-md px-3 text-xs font-semibold text-foreground"
-                      : "relative inline-flex items-center gap-1.5 rounded-md px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-                  }
-                >
-                  {archived && (
-                    <motion.span
-                      layoutId="dashboard-archive-pill"
-                      transition={STUDIO_SPRING}
-                      className="pointer-events-none absolute inset-0 rounded-md bg-card"
-                    />
-                  )}
-                  <span className="relative z-10 inline-flex items-center gap-1.5">
-                    <Archive className="size-3.5" />
-                    Lưu trữ
-                  </span>
-                </button>
-              </div>
+                  <HighlightItem value="active" asChild>
+                    <button
+                      type="button"
+                      aria-pressed={!archived}
+                      onClick={() => updateQueryParams({ archived: false, page: 1 })}
+                      className={
+                        !archived
+                          ? "relative z-10 rounded-md px-3 text-xs font-semibold text-foreground"
+                          : "relative z-10 rounded-md px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                      }
+                    >
+                      Hoạt động
+                    </button>
+                  </HighlightItem>
+                  <HighlightItem value="archived" asChild>
+                    <button
+                      type="button"
+                      aria-pressed={archived}
+                      onClick={() => updateQueryParams({ archived: true, page: 1 })}
+                      className={
+                        archived
+                          ? "relative z-10 inline-flex items-center gap-1.5 rounded-md px-3 text-xs font-semibold text-foreground"
+                          : "relative z-10 inline-flex items-center gap-1.5 rounded-md px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                      }
+                    >
+                      <Archive className="size-3.5" />
+                      Lưu trữ
+                    </button>
+                  </HighlightItem>
+                </div>
+              </Highlight>
             </div>
           </div>
 
@@ -261,33 +260,28 @@ export function DashboardPage() {
           )}
 
           {projectsQuery.isSuccess && items.length > 0 && (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {items.map((project, index) => (
-                <motion.div
+            <Fade
+              key={`${archived ? "arch" : "act"}-${page}-${deferredQuery}`}
+              initialOpacity={0}
+              opacity={1}
+              transition={{ duration: 0.16, ease: STUDIO_EASE_OUT }}
+              className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
+            >
+              {items.map((project) => (
+                <ProjectCard
                   key={project.id}
-                  layout="position"
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.2,
-                    delay: staggerDelay(index),
-                    ease: STUDIO_EASE_OUT,
-                  }}
-                >
-                  <ProjectCard
-                    project={project}
-                    busy={updateProject.isPending}
-                    onEdit={openEditDialog}
-                    onToggleArchive={(target) =>
-                      updateProject.mutate({
-                        id: target.id,
-                        changes: { archived: !target.archived_at },
-                      })
-                    }
-                  />
-                </motion.div>
+                  project={project}
+                  busy={updateProject.isPending}
+                  onEdit={openEditDialog}
+                  onToggleArchive={(target) =>
+                    updateProject.mutate({
+                      id: target.id,
+                      changes: { archived: !target.archived_at },
+                    })
+                  }
+                />
               ))}
-            </div>
+            </Fade>
           )}
 
           {totalPages > 1 && (

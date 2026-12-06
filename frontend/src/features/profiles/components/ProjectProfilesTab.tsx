@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Archive, Layers, LoaderCircle, Pencil, Plus, RotateCcw, Star } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { motion } from "motion/react";
+import { Highlight, HighlightItem } from "@animate-ui/react/primitives/effects/highlight";
 import { useOutletContext } from "react-router";
 
 import { Button } from "@/components/ui/button";
@@ -255,48 +255,48 @@ export function ProjectProfilesTab() {
   return (
     <PageReveal className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex h-9 rounded-lg border border-border bg-[var(--studio-surface-inset)] p-0.5">
-          <button
-            type="button"
-            aria-pressed={!showArchived}
-            onClick={() => setShowArchived(false)}
-            className={cn(
-              "relative rounded-md px-3 text-xs transition-colors",
-              !showArchived
-                ? "font-semibold text-foreground"
-                : "font-medium text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {!showArchived && (
-              <motion.span
-                layoutId="profiles-archive-pill"
-                transition={STUDIO_SPRING}
-                className="pointer-events-none absolute inset-0 rounded-md bg-card"
-              />
-            )}
-            <span className="relative z-10">Đang dùng</span>
-          </button>
-          <button
-            type="button"
-            aria-pressed={showArchived}
-            onClick={() => setShowArchived(true)}
-            className={cn(
-              "relative rounded-md px-3 text-xs transition-colors",
-              showArchived
-                ? "font-semibold text-foreground"
-                : "font-medium text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {showArchived && (
-              <motion.span
-                layoutId="profiles-archive-pill"
-                transition={STUDIO_SPRING}
-                className="pointer-events-none absolute inset-0 rounded-md bg-card"
-              />
-            )}
-            <span className="relative z-10">Đã lưu trữ</span>
-          </button>
-        </div>
+        <Highlight
+          mode="parent"
+          controlledItems
+          value={showArchived ? "archived" : "active"}
+          click={false}
+          exitDelay={0}
+          transition={STUDIO_SPRING}
+          className="rounded-md bg-card"
+        >
+          <div className="inline-flex h-9 rounded-lg border border-border bg-[var(--studio-surface-inset)] p-0.5">
+            <HighlightItem value="active" asChild>
+              <button
+                type="button"
+                aria-pressed={!showArchived}
+                onClick={() => setShowArchived(false)}
+                className={cn(
+                  "relative z-10 rounded-md px-3 text-xs transition-colors",
+                  !showArchived
+                    ? "font-semibold text-foreground"
+                    : "font-medium text-muted-foreground hover:text-foreground",
+                )}
+              >
+                Đang dùng
+              </button>
+            </HighlightItem>
+            <HighlightItem value="archived" asChild>
+              <button
+                type="button"
+                aria-pressed={showArchived}
+                onClick={() => setShowArchived(true)}
+                className={cn(
+                  "relative z-10 rounded-md px-3 text-xs transition-colors",
+                  showArchived
+                    ? "font-semibold text-foreground"
+                    : "font-medium text-muted-foreground hover:text-foreground",
+                )}
+              >
+                Đã lưu trữ
+              </button>
+            </HighlightItem>
+          </div>
+        </Highlight>
 
         <Button
           type="button"

@@ -1,6 +1,5 @@
 /* Layer 2: Semantic Design Tokens (Dark-first Studio + Light Studio toggle) */
 :root,
-:root[data-theme="dark"],
 .dark {
   color-scheme: dark;
 
@@ -83,7 +82,7 @@
   --studio-backdrop: rgb(5 5 9 / 0.78);
 }
 
-:root[data-theme="light"] {
+:root:not(.dark) {
   color-scheme: light;
 
   --background: var(--p-slate-100);

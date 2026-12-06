@@ -9,8 +9,8 @@ import {
   Pencil,
   RotateCcw,
 } from "lucide-react";
-import { Link, NavLink, Outlet, useParams } from "react-router";
-import { motion } from "motion/react";
+import { Link, NavLink, Outlet, useLocation, useParams } from "react-router";
+import { Highlight, HighlightItem } from "@animate-ui/react/primitives/effects/highlight";
 
 import { useStudioBreadcrumbs } from "@/components/layout/studio-breadcrumbs";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,7 @@ import { ProjectDialog } from "./ProjectDialog";
 
 export function ProjectWorkspacePage() {
   const { projectId = "" } = useParams<{ projectId: string }>();
+  const location = useLocation();
   const detailQuery = useProjectDetail(projectId);
   const updateProject = useUpdateProject(projectId);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -93,9 +94,15 @@ export function ProjectWorkspacePage() {
     setDialogOpen(false);
   }
 
+  const activeTabValue = location.pathname.includes("/profiles")
+    ? "profiles"
+    : location.pathname.includes("/jobs")
+      ? "jobs"
+      : "media";
+
   const tabClass = ({ isActive }: { isActive: boolean }) =>
     cn(
-      "relative inline-flex h-10 items-center gap-2 px-4 text-sm font-medium transition-colors",
+      "relative z-10 inline-flex h-10 items-center gap-2 px-4 text-sm font-medium transition-colors",
       isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground",
     );
 
@@ -198,53 +205,37 @@ export function ProjectWorkspacePage() {
 
         {/* Workspace Navigation Tabs */}
         <div className="border-b border-border">
-          <nav aria-label="Phân khu project" className="-mb-px flex flex-wrap gap-1">
-            <NavLink to="media" className={tabClass}>
-              {({ isActive }) => (
-                <>
+          <Highlight
+            mode="parent"
+            controlledItems
+            value={activeTabValue}
+            click={false}
+            exitDelay={0}
+            transition={STUDIO_SPRING}
+            boundsOffset={{ top: 38, height: -38, left: 4, width: -8 }}
+            className="rounded-full bg-primary"
+          >
+            <nav aria-label="Phân khu project" className="-mb-px flex flex-wrap gap-1">
+              <HighlightItem value="media" asChild>
+                <NavLink to="media" className={tabClass}>
                   <Film className="size-4" />
                   <span>Media &amp; Nguồn</span>
-                  {isActive && (
-                    <motion.span
-                      layoutId="workspace-tab-indicator"
-                      transition={STUDIO_SPRING}
-                      className="absolute right-1 bottom-0 left-1 h-0.5 rounded-full bg-primary"
-                    />
-                  )}
-                </>
-              )}
-            </NavLink>
-            <NavLink to="profiles" className={tabClass}>
-              {({ isActive }) => (
-                <>
+                </NavLink>
+              </HighlightItem>
+              <HighlightItem value="profiles" asChild>
+                <NavLink to="profiles" className={tabClass}>
                   <Layers className="size-4" />
                   <span>Profiles xử lý</span>
-                  {isActive && (
-                    <motion.span
-                      layoutId="workspace-tab-indicator"
-                      transition={STUDIO_SPRING}
-                      className="absolute right-1 bottom-0 left-1 h-0.5 rounded-full bg-primary"
-                    />
-                  )}
-                </>
-              )}
-            </NavLink>
-            <NavLink to="jobs" className={tabClass}>
-              {({ isActive }) => (
-                <>
+                </NavLink>
+              </HighlightItem>
+              <HighlightItem value="jobs" asChild>
+                <NavLink to="jobs" className={tabClass}>
                   <ListChecks className="size-4" />
                   <span>Hàng đợi Jobs</span>
-                  {isActive && (
-                    <motion.span
-                      layoutId="workspace-tab-indicator"
-                      transition={STUDIO_SPRING}
-                      className="absolute right-1 bottom-0 left-1 h-0.5 rounded-full bg-primary"
-                    />
-                  )}
-                </>
-              )}
-            </NavLink>
-          </nav>
+                </NavLink>
+              </HighlightItem>
+            </nav>
+          </Highlight>
         </div>
 
         <Outlet context={{ project } satisfies ProjectWorkspaceOutletContext} />
