@@ -1,3 +1,4 @@
+from app.services.dashboard import DashboardService
 from app.services.jobs import JobService
 from app.services.maintenance import (
     RuntimeHealthSnapshot,
@@ -12,6 +13,7 @@ from app.services.settings import SettingsService
 from app.services.speakers import SpeakerService
 
 __all__ = [
+    "DashboardService",
     "JobService",
     "MediaService",
     "ProfileService",

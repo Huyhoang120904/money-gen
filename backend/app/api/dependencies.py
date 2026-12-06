@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.db.session import get_db_session
+from app.services.dashboard import DashboardService
 from app.services.jobs import JobService
 from app.services.media import MediaService
 from app.services.profiles import ProfileService
@@ -32,6 +33,11 @@ def get_settings_service() -> SettingsService:
 
 
 SettingsServiceDependency = Annotated[SettingsService, Depends(get_settings_service)]
+
+
+def get_dashboard_service(session: SessionDependency) -> DashboardService:
+    """Provide DashboardService scoped to the active request session."""
+    return DashboardService(session)
 
 
 def get_project_service(session: SessionDependency) -> ProjectService:
@@ -65,6 +71,7 @@ def get_job_service(
     return JobService(session, settings_service=settings_service)
 
 
+DashboardServiceDependency = Annotated[DashboardService, Depends(get_dashboard_service)]
 ProjectServiceDependency = Annotated[ProjectService, Depends(get_project_service)]
 MediaServiceDependency = Annotated[MediaService, Depends(get_media_service)]
 ProfileServiceDependency = Annotated[ProfileService, Depends(get_profile_service)]
