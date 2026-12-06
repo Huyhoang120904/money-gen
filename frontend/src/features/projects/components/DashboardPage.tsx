@@ -14,8 +14,9 @@ import { StudioShell } from "@/components/layout/StudioShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { isApiError } from "@/lib/api";
-import type { Project, ProjectInput } from "@/services/projects";
+import type { Project } from "@/services/projects";
 import { useCreateProject, useProjectsList, useUpdateProject } from "../hooks";
+import type { CreateProjectWithStarterInput } from "../types";
 import { ProjectCard } from "./ProjectCard";
 import { ProjectDialog } from "./ProjectDialog";
 import { ProjectsSkeleton } from "./ProjectsSkeleton";
@@ -84,13 +85,16 @@ export function DashboardPage() {
     setDialogOpen(true);
   }
 
-  async function handleDialogSubmit(value: ProjectInput) {
+  async function handleDialogSubmit(value: CreateProjectWithStarterInput) {
     if (editingProject) {
-      await updateProject.mutateAsync({ id: editingProject.id, changes: value });
+      await updateProject.mutateAsync({
+        id: editingProject.id,
+        changes: { name: value.name, description: value.description },
+      });
       setDialogOpen(false);
       setEditingProject(undefined);
     } else {
-      const created = await createProject.mutateAsync(value);
+      const { project: created } = await createProject.mutateAsync(value);
       setDialogOpen(false);
       void navigate(`/projects/${encodeURIComponent(created.id)}/media`);
     }

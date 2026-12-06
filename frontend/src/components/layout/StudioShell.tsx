@@ -1,7 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import {
   ChevronRight,
+  Clapperboard,
   Film,
+  FolderPlus,
   Home,
   Layers,
   ListChecks,
@@ -9,6 +11,7 @@ import {
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
+  Plus,
   RefreshCw,
   Search,
   Server,
@@ -16,11 +19,15 @@ import {
   Sun,
   X,
 } from "lucide-react";
-import { Link, NavLink, useLocation, useParams } from "react-router";
+import { Link, NavLink, useLocation, useNavigate, useParams } from "react-router";
 
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useHealthStatus } from "@/features/health/hooks";
+import { ProjectDialog } from "@/features/projects/components/ProjectDialog";
+import { useCreateProject, useProjectsList } from "@/features/projects/hooks/use-projects";
+import type { CreateProjectWithStarterInput } from "@/features/projects/types";
 import { useTheme } from "@/lib/theme/theme-context";
 import { cn } from "@/lib/utils";
 
@@ -46,11 +53,28 @@ function readInitialSidebarCollapsed(): boolean {
 export function StudioShell({ breadcrumbs = [], children }: StudioShellProps) {
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
+  const navigate = useNavigate();
   const { projectId } = useParams<{ projectId?: string }>();
   const [collapsed, setCollapsed] = useState<boolean>(readInitialSidebarCollapsed);
   const [mobileOpenedPath, setMobileOpenedPath] = useState<string | null>(null);
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const mobileOpen = mobileOpenedPath === location.pathname;
   const { health, isLoading, isBackendUp, isDbConnected, refresh } = useHealthStatus();
+
+  const createProject = useCreateProject();
+  const { reset: resetCreateProject } = createProject;
+  const recentProjectsQuery = useProjectsList({
+    archived: false,
+    query: "",
+    page: 1,
+    pageSize: 6,
+  });
+
+  const recentItems = recentProjectsQuery.data?.items ?? [];
+  const totalActiveProjects = recentProjectsQuery.data?.total ?? 0;
+  const activeProjectRecord = projectId
+    ? recentItems.find((item) => item.id === projectId)
+    : undefined;
 
   useEffect(() => {
     document.documentElement.setAttribute("data-sidebar", collapsed ? "collapsed" : "expanded");
@@ -62,6 +86,12 @@ export function StudioShell({ breadcrumbs = [], children }: StudioShellProps) {
   }, [collapsed]);
 
   useEffect(() => {
+    function isEditableTarget(target: EventTarget | null): boolean {
+      if (!(target instanceof HTMLElement)) return false;
+      const tag = target.tagName;
+      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+    }
+
     function handleKeyDown(event: KeyboardEvent) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "b") {
         event.preventDefault();
@@ -73,13 +103,37 @@ export function StudioShell({ breadcrumbs = [], children }: StudioShellProps) {
           target.focus();
           target.select();
         }
+      } else if (
+        event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        event.key.toLowerCase() === "n" &&
+        !createDialogOpen &&
+        !isEditableTarget(event.target)
+      ) {
+        event.preventDefault();
+        resetCreateProject();
+        setMobileOpenedPath(null);
+        setCreateDialogOpen(true);
       } else if (event.key === "Escape" && mobileOpen) {
         setMobileOpenedPath(null);
       }
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [mobileOpen]);
+  }, [createDialogOpen, mobileOpen, resetCreateProject]);
+
+  function openCreateProject() {
+    resetCreateProject();
+    setMobileOpenedPath(null);
+    setCreateDialogOpen(true);
+  }
+
+  async function handleCreateProject(value: CreateProjectWithStarterInput) {
+    const { project: created } = await createProject.mutateAsync(value);
+    setCreateDialogOpen(false);
+    void navigate(`/projects/${encodeURIComponent(created.id)}/media`);
+  }
 
   const statusTone = isBackendUp && isDbConnected ? "ok" : isBackendUp ? "warn" : "danger";
   const statusLabel =
@@ -144,67 +198,189 @@ export function StudioShell({ breadcrumbs = [], children }: StudioShellProps) {
         </button>
       </div>
 
-      <div className="mt-7 space-y-1.5">
-        <p
+      {/* Pinned Quick-Create Project CTA */}
+      <div className="mt-5">
+        <Button
+          type="button"
+          onClick={openCreateProject}
+          aria-label="Tạo project mới (Alt+N)"
+          title="Tạo project mới (Alt+N)"
           className={cn(
-            "px-3 pb-1 text-xs font-semibold text-muted-foreground",
-            collapsed && "lg:sr-only",
+            "h-10 w-full justify-between px-3 transition-all",
+            collapsed && "lg:mx-auto lg:size-10 lg:justify-center lg:px-0",
           )}
         >
-          Không gian chính
-        </p>
-        <nav aria-label="Điều hướng chính" className="grid gap-1">
-          <NavLink to="/" end className={navLinkClass} title="Tổng quan">
-            <Home className="size-4 shrink-0" />
-            <span className={cn(collapsed && "lg:hidden")}>Tổng quan</span>
-          </NavLink>
-          <NavLink to="/settings" className={navLinkClass} title="Cài đặt">
-            <Settings2 className="size-4 shrink-0" />
-            <span className={cn(collapsed && "lg:hidden")}>Cài đặt</span>
-          </NavLink>
-        </nav>
+          <span className="inline-flex min-w-0 items-center gap-2">
+            {collapsed ? (
+              <>
+                <Plus className="hidden size-4 shrink-0 lg:block" />
+                <FolderPlus className="size-4 shrink-0 lg:hidden" />
+              </>
+            ) : (
+              <FolderPlus className="size-4 shrink-0" />
+            )}
+            <span className={cn("truncate", collapsed && "lg:hidden")}>Tạo project mới</span>
+          </span>
+          <kbd
+            className={cn(
+              "rounded bg-primary-foreground/15 px-1.5 py-0.5 font-mono text-xs font-normal text-primary-foreground/90",
+              collapsed && "lg:hidden",
+            )}
+          >
+            Alt N
+          </kbd>
+        </Button>
       </div>
 
-      {projectId && (
-        <div className="mt-7 space-y-1.5">
+      {/* Scrollable Middle Navigation */}
+      <div className="mt-5 min-h-0 flex-1 space-y-6 overflow-y-auto pr-0.5">
+        <div className="space-y-1.5">
           <p
             className={cn(
               "px-3 pb-1 text-xs font-semibold text-muted-foreground",
               collapsed && "lg:sr-only",
             )}
           >
-            Trong project
+            Không gian chính
           </p>
-          <nav aria-label="Điều hướng project" className="grid gap-1">
-            <NavLink
-              to={`/projects/${encodeURIComponent(projectId)}/media`}
-              className={navLinkClass}
-              title="Media"
-            >
-              <Film className="size-4 shrink-0" />
-              <span className={cn(collapsed && "lg:hidden")}>Media & Nguồn</span>
+          <nav aria-label="Điều hướng chính" className="grid gap-1">
+            <NavLink to="/" end className={navLinkClass} title="Tổng quan">
+              <Home className="size-4 shrink-0" />
+              <span className={cn(collapsed && "lg:hidden")}>Tổng quan</span>
             </NavLink>
-            <NavLink
-              to={`/projects/${encodeURIComponent(projectId)}/profiles`}
-              className={navLinkClass}
-              title="Profiles"
-            >
-              <Layers className="size-4 shrink-0" />
-              <span className={cn(collapsed && "lg:hidden")}>Profiles xử lý</span>
-            </NavLink>
-            <NavLink
-              to={`/projects/${encodeURIComponent(projectId)}/jobs`}
-              className={navLinkClass}
-              title="Jobs"
-            >
-              <ListChecks className="size-4 shrink-0" />
-              <span className={cn(collapsed && "lg:hidden")}>Hàng đợi Jobs</span>
+            <NavLink to="/settings" className={navLinkClass} title="Cài đặt">
+              <Settings2 className="size-4 shrink-0" />
+              <span className={cn(collapsed && "lg:hidden")}>Cài đặt</span>
             </NavLink>
           </nav>
         </div>
-      )}
 
-      <div className="mt-auto border-t border-sidebar-border pt-4">
+        {projectId && (
+          <div className="space-y-1.5">
+            <p
+              className={cn(
+                "truncate px-3 pb-1 text-xs font-semibold text-muted-foreground",
+                collapsed && "lg:sr-only",
+              )}
+              title={activeProjectRecord?.name ?? "Trong project"}
+            >
+              {activeProjectRecord?.name ?? "Trong project"}
+            </p>
+            <nav aria-label="Điều hướng project" className="grid gap-1">
+              <NavLink
+                to={`/projects/${encodeURIComponent(projectId)}/media`}
+                className={navLinkClass}
+                title="Media"
+              >
+                <Film className="size-4 shrink-0" />
+                <span className={cn(collapsed && "lg:hidden")}>Media & Nguồn</span>
+              </NavLink>
+              <NavLink
+                to={`/projects/${encodeURIComponent(projectId)}/profiles`}
+                className={navLinkClass}
+                title="Profiles"
+              >
+                <Layers className="size-4 shrink-0" />
+                <span className={cn(collapsed && "lg:hidden")}>Profiles xử lý</span>
+              </NavLink>
+              <NavLink
+                to={`/projects/${encodeURIComponent(projectId)}/jobs`}
+                className={navLinkClass}
+                title="Jobs"
+              >
+                <ListChecks className="size-4 shrink-0" />
+                <span className={cn(collapsed && "lg:hidden")}>Hàng đợi Jobs</span>
+              </NavLink>
+            </nav>
+          </div>
+        )}
+
+        {/* Recent Projects Quick Switcher */}
+        <div className={cn("space-y-1.5", collapsed && "lg:hidden")}>
+          <div className="flex items-center justify-between gap-2 px-3 pb-1">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+              <span>Dự án gần đây</span>
+              {!recentProjectsQuery.isPending && !recentProjectsQuery.isError && (
+                <span className="font-mono text-xs font-normal tabular-nums">
+                  ({totalActiveProjects})
+                </span>
+              )}
+            </span>
+            <button
+              type="button"
+              onClick={openCreateProject}
+              aria-label="Tạo nhanh project"
+              title="Tạo nhanh project (Alt+N)"
+              className="flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-[var(--studio-surface-hover)] hover:text-foreground"
+            >
+              <Plus className="size-3.5" />
+            </button>
+          </div>
+
+          {recentProjectsQuery.isPending ? (
+            <div className="space-y-1 px-1" aria-busy="true">
+              <Skeleton className="h-8 w-full rounded-lg" />
+              <Skeleton className="h-8 w-full rounded-lg" />
+              <Skeleton className="h-8 w-full rounded-lg" />
+            </div>
+          ) : recentProjectsQuery.isError ? (
+            <p className="px-3 py-1 text-xs text-muted-foreground">Chưa kết nối danh sách dự án</p>
+          ) : recentItems.length === 0 ? (
+            <button
+              type="button"
+              onClick={openCreateProject}
+              className="flex w-full items-center gap-2 rounded-lg border border-dashed border-border px-3 py-2 text-left text-xs text-muted-foreground transition-colors hover:border-[var(--studio-border-strong)] hover:bg-[var(--studio-surface-hover)] hover:text-foreground"
+            >
+              <Plus className="size-3.5 shrink-0 text-[var(--studio-accent-text)]" />
+              <span>Tạo project đầu tiên</span>
+            </button>
+          ) : (
+            <nav aria-label="Dự án gần đây" className="grid gap-1">
+              {recentItems.map((item) => {
+                const isSelected = projectId === item.id;
+                return (
+                  <Link
+                    key={item.id}
+                    to={`/projects/${encodeURIComponent(item.id)}/media`}
+                    title={item.name}
+                    className={cn(
+                      "flex h-9 items-center justify-between gap-2 rounded-lg border px-2.5 text-xs transition-colors",
+                      isSelected
+                        ? "border-[var(--studio-accent-border)] bg-accent font-medium text-accent-foreground"
+                        : "border-transparent text-muted-foreground hover:bg-[var(--studio-surface-hover)] hover:text-foreground",
+                    )}
+                  >
+                    <span className="flex min-w-0 items-center gap-2">
+                      <Clapperboard className="size-3.5 shrink-0" />
+                      <span className="truncate">{item.name}</span>
+                    </span>
+                    {item.active_jobs_count > 0 ? (
+                      <span
+                        className="size-1.5 shrink-0 rounded-full bg-[var(--studio-cyan-signal)]"
+                        title={`${item.active_jobs_count} job đang xử lý`}
+                      />
+                    ) : item.media_count > 0 ? (
+                      <span className="shrink-0 font-mono text-xs tabular-nums opacity-75">
+                        {item.media_count}
+                      </span>
+                    ) : null}
+                  </Link>
+                );
+              })}
+              {totalActiveProjects > recentItems.length && (
+                <Link
+                  to="/"
+                  className="px-3 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  Xem tất cả ({totalActiveProjects})
+                </Link>
+              )}
+            </nav>
+          )}
+        </div>
+      </div>
+
+      <div className="mt-4 border-t border-sidebar-border pt-4">
         <div
           className={cn(
             "rounded-xl border border-border bg-[var(--studio-surface-inset)] p-3",
@@ -387,6 +563,19 @@ export function StudioShell({ breadcrumbs = [], children }: StudioShellProps) {
           {children}
         </main>
       </div>
+
+      {createDialogOpen && (
+        <ProjectDialog
+          open={createDialogOpen}
+          busy={createProject.isPending}
+          error={createProject.error}
+          onClose={() => {
+            setCreateDialogOpen(false);
+            resetCreateProject();
+          }}
+          onSubmit={(value) => void handleCreateProject(value)}
+        />
+      )}
     </div>
   );
 }

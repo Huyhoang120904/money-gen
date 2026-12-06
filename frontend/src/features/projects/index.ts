@@ -1,4 +1,4 @@
 export * from "./components";
 export * from "./hooks";
 export * from "./queries";
-export type { ProjectWorkspaceOutletContext } from "./types";
+export type { CreateProjectWithStarterInput, ProjectWorkspaceOutletContext } from "./types";
