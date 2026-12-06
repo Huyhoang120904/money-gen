@@ -3,10 +3,12 @@ from collections.abc import AsyncIterator
 from pathlib import Path
 
 import pytest
+from app.api.dependencies import _cached_settings_service, get_settings_service
 from app.core.config import get_settings
 from app.db.base import DB_SCHEMA, Base
 from app.db.session import get_db_session
 from app.main import app
+from app.services.settings import SettingsService
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import event, text
 from sqlalchemy.ext.asyncio import (
@@ -105,16 +107,31 @@ async def db_session(
 
 
 @pytest.fixture
+def isolated_settings_service(tmp_path: Path) -> SettingsService:
+    """Provide an isolated SettingsService writing under a temporary directory."""
+    return SettingsService(
+        settings_file=tmp_path / "data" / "settings.json",
+        default_output_directory=tmp_path / "exports",
+    )
+
+
+@pytest.fixture
 async def api_client(
     db_session: AsyncSession,
+    isolated_settings_service: SettingsService,
 ) -> AsyncIterator[AsyncClient]:
-    """Yield an AsyncClient wired to the FastAPI app with overridden DB dependency."""
+    """Yield an AsyncClient wired to the FastAPI app with isolated DB & settings."""
 
     async def _override_get_db_session() -> AsyncIterator[AsyncSession]:
         yield db_session
 
+    def _override_settings_service() -> SettingsService:
+        return isolated_settings_service
+
     app.dependency_overrides[get_db_session] = _override_get_db_session
+    app.dependency_overrides[get_settings_service] = _override_settings_service
     get_settings.cache_clear()
+    _cached_settings_service.cache_clear()
     transport = ASGITransport(app=app)
     try:
         async with AsyncClient(transport=transport, base_url="http://testserver") as client:
@@ -122,3 +139,4 @@ async def api_client(
     finally:
         app.dependency_overrides.clear()
         get_settings.cache_clear()
+        _cached_settings_service.cache_clear()
