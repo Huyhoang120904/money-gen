@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T03:00:00Z",
+  "title": "Design System: Dubbing Studio",
+  "extensions": {
+    "colorMeta": {
+      "studio-indigo": {
+        "role": "primary",
+        "displayName": "Studio Indigo",
+        "canonical": "#4f46e5",
+        "tonalRamp": ["#1d1f36", "#373b69", "#4338ca", "#4f46e5", "#6366f1", "#818cf8", "#a5b4fc", "#c7d2fe"]
+      },
+      "studio-indigo-glow": {
+        "role": "primary",
+        "displayName": "Studio Indigo Glow",
+        "canonical": "#818cf8",
+        "tonalRamp": ["#1d1f36", "#373b69", "#4338ca", "#4f46e5", "#6366f1", "#818cf8", "#a5b4fc", "#c7d2fe"]
+      },
+      "electric-cyan": {
+        "role": "secondary",
+        "displayName": "Electric Cyan",
+        "canonical": "#22d3ee",
+        "tonalRamp": ["#122933", "#204a5c", "#0e7490", "#06b6d4", "#22d3ee", "#67e8f9", "#a5f3fc", "#ecfeff"]
+      },
+      "cyan-signal": {
+        "role": "secondary",
+        "displayName": "Cyan Signal",
+        "canonical": "#06b6d4",
+        "tonalRamp": ["#122933", "#204a5c", "#0e7490", "#06b6d4", "#22d3ee", "#67e8f9", "#a5f3fc", "#ecfeff"]
+      },
+      "obsidian-canvas": {
+        "role": "neutral",
+        "displayName": "Obsidian Canvas",
+        "canonical": "#09090b",
+        "tonalRamp": ["#09090b", "#0f0f12", "#141418", "#1c1c22", "#27272f", "#525263", "#a1a1b2", "#f4f4f6"]
+      },
+      "obsidian-sidebar": {
+        "role": "neutral",
+        "displayName": "Obsidian Sidebar",
+        "canonical": "#0f0f12",
+        "tonalRamp": ["#09090b", "#0f0f12", "#141418", "#1c1c22", "#27272f", "#525263", "#a1a1b2", "#f4f4f6"]
+      },
+      "obsidian-card": {
+        "role": "neutral",
+        "displayName": "Obsidian Card",
+        "canonical": "#141418",
+        "tonalRamp": ["#09090b", "#0f0f12", "#141418", "#1c1c22", "#27272f", "#525263", "#a1a1b2", "#f4f4f6"]
+      },
+      "obsidian-raised": {
+        "role": "neutral",
+        "displayName": "Obsidian Raised",
+        "canonical": "#1c1c22",
+        "tonalRamp": ["#09090b", "#0f0f12", "#141418", "#1c1c22", "#27272f", "#525263", "#a1a1b2", "#f4f4f6"]
+      },
+      "obsidian-border": {
+        "role": "neutral",
+        "displayName": "Obsidian Border",
+        "canonical": "#27272f",
+        "tonalRamp": ["#09090b", "#141418", "#27272f", "#3b3b47", "#525263", "#8e8ea0", "#d4d4dc", "#f4f4f6"]
+      },
+      "obsidian-ink": {
+        "role": "neutral",
+        "displayName": "Obsidian Ink",
+        "canonical": "#f4f4f6",
+        "tonalRamp": ["#09090b", "#141418", "#27272f", "#525263", "#8e8ea0", "#a1a1b2", "#d4d4dc", "#f4f4f6"]
+      },
+      "obsidian-muted": {
+        "role": "neutral",
+        "displayName": "Obsidian Muted",
+        "canonical": "#8e8ea0",
+        "tonalRamp": ["#09090b", "#1c1c22", "#3b3b47", "#525263", "#8e8ea0", "#a1a1b2", "#d4d4dc", "#f4f4f6"]
+      },
+      "light-canvas": {
+        "role": "neutral",
+        "displayName": "Light Canvas",
+        "canonical": "#f4f4f6",
+        "tonalRamp": ["#111115", "#3a3a46", "#5c5c6c", "#a6a6b8", "#c8c8d4", "#e2e2e8", "#f4f4f6", "#ffffff"]
+      },
+      "light-surface": {
+        "role": "neutral",
+        "displayName": "Light Surface",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#111115", "#3a3a46", "#5c5c6c", "#a6a6b8", "#c8c8d4", "#ededf3", "#fafafc", "#ffffff"]
+      },
+      "light-ink": {
+        "role": "neutral",
+        "displayName": "Light Ink",
+        "canonical": "#111115",
+        "tonalRamp": ["#111115", "#3a3a46", "#525260", "#5c5c6c", "#a6a6b8", "#c8c8d4", "#e2e2e8", "#f4f4f6"]
+      },
+      "status-ok": {
+        "role": "semantic",
+        "displayName": "Status OK Emerald",
+        "canonical": "#34d399",
+        "tonalRamp": ["#132a22", "#214a3b", "#047857", "#10b981", "#34d399", "#6ee7b7", "#a7f3d0", "#ecfdf5"]
+      },
+      "status-warn": {
+        "role": "semantic",
+        "displayName": "Status Warning Amber",
+        "canonical": "#fbbf24",
+        "tonalRamp": ["#2e2313", "#543f1f", "#92400e", "#b45309", "#f59e0b", "#fbbf24", "#fcd34d", "#fffbeb"]
+      },
+      "status-danger": {
+        "role": "semantic",
+        "displayName": "Status Danger Rose",
+        "canonical": "#e11d48",
+        "tonalRamp": ["#2d1219", "#5c1f2e", "#9f1239", "#e11d48", "#f43f5e", "#fb7185", "#fda4af", "#fff1f2"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Workspace page headers and banner headlines." },
+      "headline": { "displayName": "Headline", "purpose": "Section headers, settings cards, and modal headings." },
+      "title": { "displayName": "Title", "purpose": "Project card titles, media names, and tab labels." },
+      "body": { "displayName": "Body", "purpose": "UI labels, descriptions, helper copy, and inputs." },
+      "label": { "displayName": "Label", "purpose": "Status chips, metadata strips, and sidebar hints." },
+      "mono": { "displayName": "Mono Telemetry", "purpose": "File paths, keyboard shortcuts, revisions, and byte sizes." }
+    },
+    "shadows": [
+      {
+        "name": "studio-shadow-dialog",
+        "value": "0 24px 72px rgb(0 0 0 / 0.7)",
+        "purpose": "Floating modal dialog elevation over dimmed studio backdrop."
+      },
+      {
+        "name": "studio-shadow-float",
+        "value": "0 12px 32px rgb(0 0 0 / 0.52)",
+        "purpose": "Transient notification toast elevation."
+      }
+    ],
+    "motion": [
+      {
+        "name": "studio-duration-fast",
+        "value": "150ms",
+        "purpose": "Hover border, button tint, and focus ring feedback."
+      },
+      {
+        "name": "studio-duration-normal",
+        "value": "220ms",
+        "purpose": "Sidebar collapse, dialog entrance, and drawer transitions."
+      },
+      {
+        "name": "studio-ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Crisp decelerating studio curve honoring prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main studio CTA for creating projects, saving settings, or queuing jobs.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg><span>Tạo project mới</span></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid transparent; background: var(--primary, #4f46e5); color: var(--primary-foreground, #ffffff); font-family: \"Be Vietnam Pro\", sans-serif; font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: background 150ms ease, transform 150ms ease; } .ds-btn-primary:hover { background: var(--studio-accent-hover, #5b53ee); } .ds-btn-primary:focus-visible { outline: 2px solid var(--ring, #818cf8); outline-offset: 2px; } .ds-btn-primary:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Low-emphasis studio button for modal cancellation and toolbar utilities.",
+      "html": "<button type=\"button\" class=\"ds-btn-secondary\">Hủy bỏ</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border, #27272f); background: var(--secondary, #1c1c22); color: var(--secondary-foreground, #f4f4f6); font-family: \"Be Vietnam Pro\", sans-serif; font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: background 150ms ease, border-color 150ms ease; } .ds-btn-secondary:hover { background: var(--studio-surface-hover, #25252d); border-color: var(--studio-border-strong, #3b3b47); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--ring, #818cf8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Studio Card",
+      "kind": "card",
+      "refersTo": "card-surface",
+      "description": "Flat-at-rest hairline project container displaying media, profile, and active job counters.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-card-top\"><span class=\"ds-badge-ok\"><span class=\"ds-badge-dot\"></span>Đang hoạt động</span></div><h3 class=\"ds-card-title\">Phim ngắn — Tập 01</h3><p class=\"ds-card-meta\">6 video · 2 profile · 1 đang chạy</p></article>",
+      "css": ".ds-card { border-radius: 14px; border: 1px solid var(--border, #27272f); background: var(--card, #141418); color: var(--card-foreground, #f4f4f6); padding: 20px; transition: border-color 150ms ease; } .ds-card:hover { border-color: var(--studio-border-strong, #3b3b47); } .ds-card-top { display: flex; justify-content: flex-end; } .ds-badge-ok { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 9999px; border: 1px solid var(--studio-ok-border, #214a3b); background: var(--studio-ok-bg, #132a22); color: var(--studio-ok-ink, #6ee7b7); font-size: 0.75rem; font-weight: 500; } .ds-badge-dot { width: 6px; height: 6px; border-radius: 9999px; background: var(--studio-ok-dot, #34d399); } .ds-card-title { margin: 14px 0 4px; font-size: 1rem; font-weight: 600; } .ds-card-meta { margin: 0; font-size: 0.75rem; color: var(--muted-foreground, #a1a1b2); font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Recessed studio text field with cyan caret and validation border treatment.",
+      "html": "<input class=\"ds-input\" type=\"text\" value=\"D:\\\\dubbing\\\\input\" placeholder=\"Nhập đường dẫn thư mục...\" />",
+      "css": ".ds-input { width: 100%; height: 40px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--input, #27272f); background: var(--studio-surface-inset, #111116); color: var(--foreground, #f4f4f6); caret-color: var(--studio-cyan-signal, #06b6d4); font-family: \"JetBrains Mono Variable\", monospace; font-size: 0.8125rem; transition: border-color 150ms ease, box-shadow 150ms ease; } .ds-input::placeholder { color: var(--muted-foreground, #a1a1b2); } .ds-input:focus-visible { outline: none; border-color: var(--ring, #818cf8); box-shadow: 0 0 0 3px rgb(129 140 248 / 0.25); }"
+    },
+    {
+      "name": "Status Signal Chip",
+      "kind": "chip",
+      "refersTo": "badge-signal",
+      "description": "High-clarity acoustic cyan status badge highlighting active processing telemetry.",
+      "html": "<span class=\"ds-chip-signal\">CUDA GPU</span>",
+      "css": ".ds-chip-signal { display: inline-flex; align-items: center; gap: 6px; border-radius: 9999px; border: 1px solid var(--studio-cyan-border, #204a5c); background: var(--studio-cyan-bg, #122933); color: var(--studio-cyan-ink, #67e8f9); padding: 2px 10px; font-size: 0.75rem; font-weight: 500; }"
+    },
+    {
+      "name": "Sidebar Nav Item",
+      "kind": "nav",
+      "refersTo": "button-secondary",
+      "description": "Active route indicator inside the 256px Obsidian navigation rail.",
+      "html": "<a href=\"#dashboard\" class=\"ds-nav-item ds-nav-active\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg><span>Dashboard</span></a>",
+      "css": ".ds-nav-item { display: inline-flex; align-items: center; gap: 10px; width: 220px; padding: 8px 12px; border-radius: 10px; font-size: 0.875rem; font-weight: 500; text-decoration: none; color: var(--muted-foreground, #a1a1b2); transition: background 150ms ease, color 150ms ease; } .ds-nav-item:hover { background: var(--studio-surface-hover, #25252d); color: var(--foreground, #f4f4f6); } .ds-nav-active { background: var(--accent, #1d1f36); color: var(--accent-foreground, #c7d2fe); border: 1px solid var(--studio-accent-border, #373b69); } .ds-nav-item:focus-visible { outline: 2px solid var(--ring, #818cf8); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Obsidian Soundstage",
+    "overview": "Dubbing Studio is built for multi-hour desktop localization and acoustic engineering sessions on Windows. Rather than mimicking playful SaaS marketing cards or noisy neon audio toys, every surface borrows from mastered post-production mixing rooms: deep obsidian backdrops reduce eye strain while sharp indigo action controls and surgical cyan signal lines direct attention solely to active media, hardware targets, and pipeline state.\n\nThe interface is dark-first by default (`data-theme=\"dark\"`) with an equally balanced Light Studio mode (`data-theme=\"light\"`) for bright offices. Both modes share a three-layer CSS custom property architecture (`primitives.css` -> `semantic.css` -> `components.css`) and bundle `Be Vietnam Pro` plus `JetBrains Mono Variable` offline so Vietnamese diacritics, numeric counters, and Windows file paths render identically with zero network dependency.",
+    "keyCharacteristics": [
+      "Precision obsidian neutrality paired with restrained Studio Indigo (`#4f46e5`) and Electric Cyan (`#22d3ee`) telemetry signals",
+      "Full Vietnamese diacritic clarity via `Be Vietnam Pro` UI typography and `JetBrains Mono Variable` tabular counters/paths",
+      "Flat-at-rest hairline containers (`1px solid`) with floating elevation reserved exclusively for dialogs and toasts",
+      "Single-viewport desktop shell combining a collapsible `256px` rail with a sticky `60px` breadcrumb/utility topbar"
+    ],
+    "rules": [
+      {
+        "name": "The Signal-Not-Wallpaper Rule",
+        "body": "Studio Indigo and Electric Cyan never fill entire page sections or heavy gradient text headlines; accent saturation marks actionable controls and live telemetry so real pipeline warnings remain immediately legible.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Telemetry Rule",
+        "body": "Every numeric count, progress percentage, timestamp, and file size uses `font-variant-numeric: tabular-nums` so streaming polling updates and job tables never jitter horizontally.",
+        "section": "typography"
+      },
+      {
+        "name": "The Single Elevation Rule",
+        "body": "Every resting container declares at most one separation mechanism—either a `1px` border OR a tonal fill difference, never border + heavy shadow stacked together.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use semantic CSS variables (`var(--background)`, `var(--studio-surface-inset)`, `var(--studio-ok-ink)`) so both Dark and Light Studio themes remain synchronized.",
+      "Do mark all metric counts, timestamps, and durations with `tabular-nums` (`font-variant-numeric: tabular-nums`) and format paths in `JetBrains Mono`.",
+      "Do keep `prefers-reduced-motion: reduce` support on spinner/pulse animations and preserve `:focus-visible` outlines (`2px` `#818cf8`) on every interactive element.",
+      "Do declare separation once per container (either a `1px` hairline border or a subtle background contrast step)."
+    ],
+    "donts": [
+      "Don't place uppercase micro-eyebrow labels (\"kicker tags\") above section headings or page titles.",
+      "Don't apply gradient fills (`background-clip: text`) to typography or stack bright neon glows onto buttons and cards.",
+      "Don't nest bordered cards inside other bordered cards inside workspace tabs or settings sections; use flat section hairlines or open whitespace instead.",
+      "Don't combine heavy box shadows with `1px` borders on resting dashboard cards or panels."
+    ]
+  }
+}

@@ -49,3 +49,10 @@ htmlcov/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Impeccable ephemeral review / mock artifacts (keep design.json & config.json tracked)
+/.impeccable/review/
+/.impeccable/mocks/
+/.impeccable/questions/
+/.impeccable/config.local.json
+
