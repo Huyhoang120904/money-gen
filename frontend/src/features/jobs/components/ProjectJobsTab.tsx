@@ -54,6 +54,7 @@ export function ProjectJobsTab() {
   const [statusFilter, setStatusFilter] = useState<JobStatus | "">("");
   const [page, setPage] = useState(1);
   const [enqueueOpen, setEnqueueOpen] = useState(false);
+  const [enqueueSession, setEnqueueSession] = useState(0);
 
   const jobsQuery = useQuery(
     projectJobsQueryOptions(project.id, {
@@ -126,7 +127,10 @@ export function ProjectJobsTab() {
         <Button
           type="button"
           disabled={Boolean(project.archived_at) || mediaList.length === 0}
-          onClick={() => setEnqueueOpen(true)}
+          onClick={() => {
+            setEnqueueSession((s) => s + 1);
+            setEnqueueOpen(true);
+          }}
           className="gap-1.5"
         >
           <Plus className="size-4" />
@@ -253,14 +257,13 @@ export function ProjectJobsTab() {
         </div>
       )}
 
-      {enqueueOpen && (
-        <EnqueueJobDialog
-          open={enqueueOpen}
-          projectId={project.id}
-          mediaItems={mediaList}
-          onClose={() => setEnqueueOpen(false)}
-        />
-      )}
+      <EnqueueJobDialog
+        open={enqueueOpen}
+        formKey={`jobs-enqueue-${enqueueSession}`}
+        projectId={project.id}
+        mediaItems={mediaList}
+        onClose={() => setEnqueueOpen(false)}
+      />
     </div>
   );
 }

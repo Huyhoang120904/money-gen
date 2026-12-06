@@ -58,6 +58,7 @@ export function StudioShell({ breadcrumbs = [], children }: StudioShellProps) {
   const [collapsed, setCollapsed] = useState<boolean>(readInitialSidebarCollapsed);
   const [mobileOpenedPath, setMobileOpenedPath] = useState<string | null>(null);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [createSession, setCreateSession] = useState(0);
   const mobileOpen = mobileOpenedPath === location.pathname;
   const { health, isLoading, isBackendUp, isDbConnected, refresh } = useHealthStatus();
 
@@ -114,6 +115,7 @@ export function StudioShell({ breadcrumbs = [], children }: StudioShellProps) {
         event.preventDefault();
         resetCreateProject();
         setMobileOpenedPath(null);
+        setCreateSession((s) => s + 1);
         setCreateDialogOpen(true);
       } else if (event.key === "Escape" && mobileOpen) {
         setMobileOpenedPath(null);
@@ -126,6 +128,7 @@ export function StudioShell({ breadcrumbs = [], children }: StudioShellProps) {
   function openCreateProject() {
     resetCreateProject();
     setMobileOpenedPath(null);
+    setCreateSession((s) => s + 1);
     setCreateDialogOpen(true);
   }
 
@@ -564,18 +567,17 @@ export function StudioShell({ breadcrumbs = [], children }: StudioShellProps) {
         </main>
       </div>
 
-      {createDialogOpen && (
-        <ProjectDialog
-          open={createDialogOpen}
-          busy={createProject.isPending}
-          error={createProject.error}
-          onClose={() => {
-            setCreateDialogOpen(false);
-            resetCreateProject();
-          }}
-          onSubmit={(value) => void handleCreateProject(value)}
-        />
-      )}
+      <ProjectDialog
+        open={createDialogOpen}
+        formKey={`sidebar-new-${createSession}`}
+        busy={createProject.isPending}
+        error={createProject.error}
+        onClose={() => {
+          setCreateDialogOpen(false);
+          resetCreateProject();
+        }}
+        onSubmit={(value) => void handleCreateProject(value)}
+      />
     </div>
   );
 }

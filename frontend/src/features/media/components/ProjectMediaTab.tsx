@@ -12,9 +12,9 @@ import {
   Users,
 } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useOutletContext } from "react-router";
+import { Link, useOutletContext } from "react-router";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast-context";
@@ -28,9 +28,9 @@ import {
   type MediaCreateInput,
   type MediaItem,
 } from "@/services/media";
-import { MEDIA_QUERY_KEYS, projectMediaQueryOptions } from "../queries/media.queries";
+import { cn } from "@/lib/utils";
+import { projectMediaQueryOptions } from "../queries/media.queries";
 import { MediaDialog } from "./MediaDialog";
-import { SpeakersDialog } from "./SpeakersDialog";
 
 export function ProjectMediaTab() {
   const { project } = useOutletContext<ProjectWorkspaceOutletContext>();
@@ -42,9 +42,11 @@ export function ProjectMediaTab() {
   const [page, setPage] = useState(1);
 
   const [mediaDialogOpen, setMediaDialogOpen] = useState(false);
+  const [mediaSession, setMediaSession] = useState(0);
   const [editingMedia, setEditingMedia] = useState<MediaItem | undefined>();
-  const [speakersMedia, setSpeakersMedia] = useState<MediaItem | null>(null);
-  const [enqueueMediaId, setEnqueueMediaId] = useState<string | null>(null);
+  const [enqueueOpen, setEnqueueOpen] = useState(false);
+  const [enqueueMediaId, setEnqueueMediaId] = useState<string>("");
+  const [enqueueSession, setEnqueueSession] = useState(0);
 
   const isArchived = Boolean(project.archived_at);
   const mediaQuery = useQuery(
@@ -126,6 +128,7 @@ export function ProjectMediaTab() {
             createMutation.reset();
             updateMutation.reset();
             setEditingMedia(undefined);
+            setMediaSession((s) => s + 1);
             setMediaDialogOpen(true);
           }}
           className="gap-1.5"
@@ -156,6 +159,7 @@ export function ProjectMediaTab() {
               className="mt-4 gap-1.5"
               onClick={() => {
                 setEditingMedia(undefined);
+                setMediaSession((s) => s + 1);
                 setMediaDialogOpen(true);
               }}
             >
@@ -202,21 +206,22 @@ export function ProjectMediaTab() {
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setSpeakersMedia(item)}
-                  className="gap-1.5"
+                <Link
+                  to={`/projects/${encodeURIComponent(project.id)}/media/${encodeURIComponent(item.id)}/speakers`}
+                  className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1.5")}
                 >
                   <Users className="size-3.5" />
                   Người nói ({item.speakers_count})
-                </Button>
+                </Link>
                 <Button
                   type="button"
                   size="sm"
                   disabled={isArchived}
-                  onClick={() => setEnqueueMediaId(item.id)}
+                  onClick={() => {
+                    setEnqueueMediaId(item.id);
+                    setEnqueueSession((s) => s + 1);
+                    setEnqueueOpen(true);
+                  }}
                   className="gap-1.5"
                 >
                   <Play className="size-3.5" />
@@ -231,6 +236,7 @@ export function ProjectMediaTab() {
                     createMutation.reset();
                     updateMutation.reset();
                     setEditingMedia(item);
+                    setMediaSession((s) => s + 1);
                     setMediaDialogOpen(true);
                   }}
                   aria-label={`Sửa ${item.name}`}
@@ -282,47 +288,29 @@ export function ProjectMediaTab() {
         </div>
       )}
 
-      {mediaDialogOpen && (
-        <MediaDialog
-          open={mediaDialogOpen}
-          key={editingMedia?.id ?? "new"}
-          media={editingMedia}
-          busy={createMutation.isPending || updateMutation.isPending}
-          error={editingMedia ? updateMutation.error : createMutation.error}
-          onClose={() => {
-            setMediaDialogOpen(false);
-            setEditingMedia(undefined);
-          }}
-          onCreate={(payload) => createMutation.mutate(payload)}
-          onUpdate={(changes) => {
-            if (editingMedia) updateMutation.mutate({ id: editingMedia.id, changes });
-          }}
-        />
-      )}
+      <MediaDialog
+        open={mediaDialogOpen}
+        formKey={`${editingMedia?.id ?? "new"}-${mediaSession}`}
+        media={editingMedia}
+        busy={createMutation.isPending || updateMutation.isPending}
+        error={editingMedia ? updateMutation.error : createMutation.error}
+        onClose={() => {
+          setMediaDialogOpen(false);
+        }}
+        onCreate={(payload) => createMutation.mutate(payload)}
+        onUpdate={(changes) => {
+          if (editingMedia) updateMutation.mutate({ id: editingMedia.id, changes });
+        }}
+      />
 
-      {speakersMedia && (
-        <SpeakersDialog
-          open={Boolean(speakersMedia)}
-          key={speakersMedia.id}
-          projectId={project.id}
-          media={speakersMedia}
-          readOnly={isArchived}
-          onClose={() => {
-            setSpeakersMedia(null);
-            void queryClient.invalidateQueries({ queryKey: MEDIA_QUERY_KEYS.all });
-          }}
-        />
-      )}
-
-      {enqueueMediaId && (
-        <EnqueueJobDialog
-          open={Boolean(enqueueMediaId)}
-          projectId={project.id}
-          mediaItems={items}
-          initialMediaId={enqueueMediaId}
-          onClose={() => setEnqueueMediaId(null)}
-        />
-      )}
+      <EnqueueJobDialog
+        open={enqueueOpen}
+        formKey={`media-enqueue-${enqueueMediaId}-${enqueueSession}`}
+        projectId={project.id}
+        mediaItems={items}
+        initialMediaId={enqueueMediaId}
+        onClose={() => setEnqueueOpen(false)}
+      />
     </div>
   );
 }

@@ -37,6 +37,7 @@ export function DashboardPage() {
   const deferredQuery = useDeferredValue(searchInput.trim());
 
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [drawerSession, setDrawerSession] = useState(0);
   const [editingProject, setEditingProject] = useState<Project | undefined>();
 
   const projectsQuery = useProjectsList({
@@ -75,6 +76,7 @@ export function DashboardPage() {
     createProject.reset();
     updateProject.reset();
     setEditingProject(undefined);
+    setDrawerSession((s) => s + 1);
     setDialogOpen(true);
   }
 
@@ -82,6 +84,7 @@ export function DashboardPage() {
     createProject.reset();
     updateProject.reset();
     setEditingProject(project);
+    setDrawerSession((s) => s + 1);
     setDialogOpen(true);
   }
 
@@ -290,22 +293,19 @@ export function DashboardPage() {
         </section>
       </div>
 
-      {dialogOpen && (
-        <ProjectDialog
-          open={dialogOpen}
-          key={editingProject?.id ?? "new"}
-          project={editingProject}
-          busy={createProject.isPending || updateProject.isPending}
-          error={editingProject ? updateProject.error : createProject.error}
-          onClose={() => {
-            setDialogOpen(false);
-            setEditingProject(undefined);
-            createProject.reset();
-            updateProject.reset();
-          }}
-          onSubmit={(value) => void handleDialogSubmit(value)}
-        />
-      )}
+      <ProjectDialog
+        open={dialogOpen}
+        formKey={`${editingProject?.id ?? "new"}-${drawerSession}`}
+        project={editingProject}
+        busy={createProject.isPending || updateProject.isPending}
+        error={editingProject ? updateProject.error : createProject.error}
+        onClose={() => {
+          setDialogOpen(false);
+          createProject.reset();
+          updateProject.reset();
+        }}
+        onSubmit={(value) => void handleDialogSubmit(value)}
+      />
     </StudioShell>
   );
 }

@@ -26,6 +26,7 @@ export function ProjectWorkspacePage() {
   const detailQuery = useProjectDetail(projectId);
   const updateProject = useUpdateProject(projectId);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [drawerSession, setDrawerSession] = useState(0);
 
   if (detailQuery.isPending) {
     return (
@@ -133,6 +134,7 @@ export function ProjectWorkspacePage() {
               variant="outline"
               onClick={() => {
                 updateProject.reset();
+                setDrawerSession((s) => s + 1);
                 setDialogOpen(true);
               }}
               className="gap-1.5"
@@ -211,20 +213,18 @@ export function ProjectWorkspacePage() {
         <Outlet context={{ project } satisfies ProjectWorkspaceOutletContext} />
       </div>
 
-      {dialogOpen && (
-        <ProjectDialog
-          open={dialogOpen}
-          key={project.updated_at}
-          project={project}
-          busy={updateProject.isPending}
-          error={updateProject.error}
-          onClose={() => {
-            setDialogOpen(false);
-            updateProject.reset();
-          }}
-          onSubmit={(value) => void handleSaveProject(value)}
-        />
-      )}
+      <ProjectDialog
+        open={dialogOpen}
+        formKey={`${project.id}-${project.updated_at}-${drawerSession}`}
+        project={project}
+        busy={updateProject.isPending}
+        error={updateProject.error}
+        onClose={() => {
+          setDialogOpen(false);
+          updateProject.reset();
+        }}
+        onSubmit={(value) => void handleSaveProject(value)}
+      />
     </StudioShell>
   );
 }

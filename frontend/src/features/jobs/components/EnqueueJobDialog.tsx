@@ -3,7 +3,7 @@ import { LoaderCircle, Play } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
-import { StudioDialog } from "@/components/ui/dialog";
+import { StudioDrawer } from "@/components/ui/drawer";
 import { useToast } from "@/components/ui/toast-context";
 import { projectProfilesQueryOptions } from "@/features/profiles";
 import { PROJECT_QUERY_KEYS } from "@/features/projects";
@@ -14,6 +14,7 @@ import { JOB_QUERY_KEYS } from "../queries/jobs.queries";
 
 interface EnqueueJobDialogProps {
   open: boolean;
+  formKey?: string;
   projectId: string;
   mediaItems: MediaItem[];
   initialMediaId?: string;
@@ -22,6 +23,7 @@ interface EnqueueJobDialogProps {
 
 export function EnqueueJobDialog({
   open,
+  formKey,
   projectId,
   mediaItems,
   initialMediaId,
@@ -35,13 +37,14 @@ export function EnqueueJobDialog({
   const [selectedProfileId, setSelectedProfileId] = useState<string>("");
   const [hardware, setHardware] = useState<HardwareProfile>("cpu");
 
+  const resolvedMediaId = selectedMediaId || initialMediaId || mediaItems[0]?.id || "";
   const activeProfiles = profilesQuery.data ?? [];
   const defaultProfile = activeProfiles.find((p) => p.is_default) ?? activeProfiles[0];
   const resolvedProfileId = selectedProfileId || defaultProfile?.id || "";
 
   const enqueueMutation = useMutation({
     mutationFn: () =>
-      jobsService.create(projectId, selectedMediaId, {
+      jobsService.create(projectId, resolvedMediaId, {
         processing_profile_id: resolvedProfileId || null,
         profile: hardware,
       }),
@@ -63,26 +66,54 @@ export function EnqueueJobDialog({
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selectedMediaId) return;
+    if (!resolvedMediaId) return;
     enqueueMutation.mutate();
   }
 
+  const formId = "enqueue-job-drawer-form";
+
   return (
-    <StudioDialog
+    <StudioDrawer
       open={open}
       onOpenChange={(next) => !next && onClose()}
       title="Xếp hàng job mới"
       description="Chốt cấu hình profile, thiết bị và thư mục output hiện tại vào snapshot của job."
       icon={<Play className="size-5" />}
+      footer={
+        <div className="flex justify-end gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onClose}
+            disabled={enqueueMutation.isPending}
+          >
+            Huỷ
+          </Button>
+          <Button
+            type="submit"
+            form={formId}
+            disabled={enqueueMutation.isPending || !resolvedMediaId || activeProfiles.length === 0}
+            className="gap-2"
+          >
+            {enqueueMutation.isPending && <LoaderCircle className="size-4 animate-spin" />}
+            Đưa vào hàng đợi
+          </Button>
+        </div>
+      }
     >
-      <form className="space-y-4" onSubmit={handleSubmit}>
+      <form
+        key={formKey ?? initialMediaId ?? "job"}
+        id={formId}
+        className="space-y-4"
+        onSubmit={handleSubmit}
+      >
         <div className="space-y-1.5">
           <label htmlFor="job-media-select" className="block text-xs font-medium text-foreground">
             Video nguồn
           </label>
           <select
             id="job-media-select"
-            value={selectedMediaId}
+            value={resolvedMediaId}
             onChange={(event) => setSelectedMediaId(event.target.value)}
             required
             className="flex h-10 w-full rounded-lg border border-input bg-[var(--studio-surface-inset)] px-3 text-sm text-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
@@ -154,26 +185,7 @@ export function EnqueueJobDialog({
               : "Không thể xếp hàng job."}
           </p>
         )}
-
-        <div className="flex justify-end gap-2 pt-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onClose}
-            disabled={enqueueMutation.isPending}
-          >
-            Huỷ
-          </Button>
-          <Button
-            type="submit"
-            disabled={enqueueMutation.isPending || !selectedMediaId || activeProfiles.length === 0}
-            className="gap-2"
-          >
-            {enqueueMutation.isPending && <LoaderCircle className="size-4 animate-spin" />}
-            Đưa vào hàng đợi
-          </Button>
-        </div>
       </form>
-    </StudioDialog>
+    </StudioDrawer>
   );
 }

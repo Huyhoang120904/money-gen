@@ -12,6 +12,10 @@ const ProjectMediaTab = lazy(async () => {
   const mod = await import("@/features/media/components/ProjectMediaTab");
   return { default: mod.ProjectMediaTab };
 });
+const MediaSpeakersPage = lazy(async () => {
+  const mod = await import("@/features/media/components/MediaSpeakersPage");
+  return { default: mod.MediaSpeakersPage };
+});
 const ProjectProfilesTab = lazy(async () => {
   const mod = await import("@/features/profiles/components/ProjectProfilesTab");
   return { default: mod.ProjectProfilesTab };
@@ -33,6 +37,14 @@ const appRouter = createBrowserRouter([
   {
     path: "/",
     element: <DashboardPage />,
+  },
+  {
+    path: "/projects/:projectId/media/:mediaId/speakers",
+    element: (
+      <LazyRoute>
+        <MediaSpeakersPage />
+      </LazyRoute>
+    ),
   },
   {
     path: "/projects/:projectId",

@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useOutletContext } from "react-router";
 
 import { Button } from "@/components/ui/button";
-import { StudioDialog } from "@/components/ui/dialog";
+import { StudioDrawer } from "@/components/ui/drawer";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast-context";
@@ -27,19 +27,15 @@ const MODE_LABELS: Record<ProcessingMode, string> = {
   both: "Phụ đề + Lồng tiếng",
 };
 
-function ProfileDialog({
-  open,
+function ProfileFormBody({
+  formId,
   profile,
-  busy,
   error,
-  onClose,
   onSubmit,
 }: {
-  open: boolean;
+  formId: string;
   profile?: ProcessingProfile;
-  busy: boolean;
   error: unknown;
-  onClose: () => void;
   onSubmit: (value: ProfileCreateInput) => void;
 }) {
   const [name, setName] = useState(profile?.name ?? "");
@@ -70,98 +66,129 @@ function ProfileDialog({
   }
 
   return (
-    <StudioDialog
+    <form id={formId} className="space-y-4" onSubmit={handleSubmit}>
+      <div className="space-y-1.5">
+        <label htmlFor="profile-name" className="block text-xs font-medium text-foreground">
+          Tên profile
+        </label>
+        <Input
+          id="profile-name"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          placeholder="Ví dụ: Bản Việt hoàn chỉnh"
+          maxLength={200}
+          required
+          autoFocus
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <span className="block text-xs font-medium text-foreground">Chế độ đầu ra</span>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          {(["sub", "dub", "both"] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={mode === option}
+              onClick={() => setMode(option)}
+              className={cn(
+                "rounded-lg border px-3 py-2 text-left text-xs transition-colors",
+                mode === option
+                  ? "border-[var(--studio-accent-border)] bg-accent font-semibold text-accent-foreground"
+                  : "border-border bg-[var(--studio-surface-inset)] text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <span className="block font-mono uppercase">{option}</span>
+              <span className="mt-0.5 block opacity-85">{MODE_LABELS[option]}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between text-xs">
+          <label htmlFor="profile-voice" className="font-medium text-foreground">
+            Giọng preset mặc định
+          </label>
+          <span className="text-muted-foreground">Tuỳ chọn</span>
+        </div>
+        <Input
+          id="profile-voice"
+          value={defaultVoice}
+          onChange={(event) => setDefaultVoice(event.target.value)}
+          placeholder="Ví dụ: mai-anh hoặc hai-dang"
+          maxLength={100}
+        />
+      </div>
+
+      <label className="flex items-center gap-2.5 text-sm text-foreground">
+        <input
+          type="checkbox"
+          checked={isDefault}
+          onChange={(event) => setIsDefault(event.target.checked)}
+          className="size-4 rounded border-input accent-primary"
+        />
+        <span>Đặt làm profile mặc định của project</span>
+      </label>
+
+      {error != null && (
+        <p
+          role="alert"
+          className="rounded-lg border border-[var(--studio-danger-border)] bg-[var(--studio-danger-bg)] px-3 py-2 text-xs text-[var(--studio-danger-ink)]"
+        >
+          {isApiError(error) ? error.message : "Không thể lưu profile."}
+        </p>
+      )}
+    </form>
+  );
+}
+
+function ProfileDialog({
+  open,
+  formKey,
+  profile,
+  busy,
+  error,
+  onClose,
+  onSubmit,
+}: {
+  open: boolean;
+  formKey?: string;
+  profile?: ProcessingProfile;
+  busy: boolean;
+  error: unknown;
+  onClose: () => void;
+  onSubmit: (value: ProfileCreateInput) => void;
+}) {
+  const formId = "profile-drawer-form";
+
+  return (
+    <StudioDrawer
       open={open}
       onOpenChange={(next) => !next && onClose()}
       title={profile ? "Chỉnh sửa profile xử lý" : "Tạo profile xử lý"}
       description="Lưu cấu hình mode, giọng mặc định và tuỳ chọn xuất để tái sử dụng cho nhiều video."
       icon={<Layers className="size-5" />}
-    >
-      <form className="space-y-4" onSubmit={handleSubmit}>
-        <div className="space-y-1.5">
-          <label htmlFor="profile-name" className="block text-xs font-medium text-foreground">
-            Tên profile
-          </label>
-          <Input
-            id="profile-name"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder="Ví dụ: Bản Việt hoàn chỉnh"
-            maxLength={200}
-            required
-            autoFocus
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <span className="block text-xs font-medium text-foreground">Chế độ đầu ra</span>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            {(["sub", "dub", "both"] as const).map((option) => (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={mode === option}
-                onClick={() => setMode(option)}
-                className={cn(
-                  "rounded-lg border px-3 py-2 text-left text-xs transition-colors",
-                  mode === option
-                    ? "border-[var(--studio-accent-border)] bg-accent font-semibold text-accent-foreground"
-                    : "border-border bg-[var(--studio-surface-inset)] text-muted-foreground hover:text-foreground",
-                )}
-              >
-                <span className="block font-mono uppercase">{option}</span>
-                <span className="mt-0.5 block opacity-85">{MODE_LABELS[option]}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-xs">
-            <label htmlFor="profile-voice" className="font-medium text-foreground">
-              Giọng preset mặc định
-            </label>
-            <span className="text-muted-foreground">Tuỳ chọn</span>
-          </div>
-          <Input
-            id="profile-voice"
-            value={defaultVoice}
-            onChange={(event) => setDefaultVoice(event.target.value)}
-            placeholder="Ví dụ: mai-anh hoặc hai-dang"
-            maxLength={100}
-          />
-        </div>
-
-        <label className="flex items-center gap-2.5 text-sm text-foreground">
-          <input
-            type="checkbox"
-            checked={isDefault}
-            onChange={(event) => setIsDefault(event.target.checked)}
-            className="size-4 rounded border-input accent-primary"
-          />
-          <span>Đặt làm profile mặc định của project</span>
-        </label>
-
-        {error != null && (
-          <p
-            role="alert"
-            className="rounded-lg border border-[var(--studio-danger-border)] bg-[var(--studio-danger-bg)] px-3 py-2 text-xs text-[var(--studio-danger-ink)]"
-          >
-            {isApiError(error) ? error.message : "Không thể lưu profile."}
-          </p>
-        )}
-
-        <div className="flex justify-end gap-2 pt-2">
+      footer={
+        <div className="flex justify-end gap-2">
           <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
             Huỷ
           </Button>
-          <Button type="submit" disabled={busy} className="gap-2">
+          <Button type="submit" form={formId} disabled={busy} className="gap-2">
             {busy && <LoaderCircle className="size-4 animate-spin" />}
             {profile ? "Lưu thay đổi" : "Tạo profile"}
           </Button>
         </div>
-      </form>
-    </StudioDialog>
+      }
+    >
+      <ProfileFormBody
+        key={formKey ?? profile?.id ?? "new"}
+        formId={formId}
+        profile={profile}
+        error={error}
+        onSubmit={onSubmit}
+      />
+    </StudioDrawer>
   );
 }
 
@@ -172,6 +199,7 @@ export function ProjectProfilesTab() {
 
   const [showArchived, setShowArchived] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [drawerSession, setDrawerSession] = useState(0);
   const [editing, setEditing] = useState<ProcessingProfile | undefined>();
 
   const profilesQuery = useQuery(projectProfilesQueryOptions(project.id, showArchived));
@@ -260,6 +288,7 @@ export function ProjectProfilesTab() {
             createProfile.reset();
             updateProfile.reset();
             setEditing(undefined);
+            setDrawerSession((s) => s + 1);
             setDialogOpen(true);
           }}
           className="gap-1.5"
@@ -350,6 +379,7 @@ export function ProjectProfilesTab() {
                         createProfile.reset();
                         updateProfile.reset();
                         setEditing(item);
+                        setDrawerSession((s) => s + 1);
                         setDialogOpen(true);
                       }}
                       className="gap-1"
@@ -385,26 +415,23 @@ export function ProjectProfilesTab() {
         </div>
       )}
 
-      {dialogOpen && (
-        <ProfileDialog
-          open={dialogOpen}
-          key={editing?.id ?? "new"}
-          profile={editing}
-          busy={createProfile.isPending || updateProfile.isPending}
-          error={editing ? updateProfile.error : createProfile.error}
-          onClose={() => {
-            setDialogOpen(false);
-            setEditing(undefined);
-          }}
-          onSubmit={(value) => {
-            if (editing) {
-              updateProfile.mutate({ id: editing.id, changes: value });
-            } else {
-              createProfile.mutate(value);
-            }
-          }}
-        />
-      )}
+      <ProfileDialog
+        open={dialogOpen}
+        formKey={`${editing?.id ?? "new"}-${drawerSession}`}
+        profile={editing}
+        busy={createProfile.isPending || updateProfile.isPending}
+        error={editing ? updateProfile.error : createProfile.error}
+        onClose={() => {
+          setDialogOpen(false);
+        }}
+        onSubmit={(value) => {
+          if (editing) {
+            updateProfile.mutate({ id: editing.id, changes: value });
+          } else {
+            createProfile.mutate(value);
+          }
+        }}
+      />
     </div>
   );
 }

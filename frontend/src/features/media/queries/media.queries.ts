@@ -6,6 +6,7 @@ import { speakersService } from "@/services/speakers";
 export const MEDIA_QUERY_KEYS = {
   all: ["media"] as const,
   list: (projectId: string, filters: MediaFilters) => ["media", projectId, { ...filters }] as const,
+  detail: (projectId: string, mediaId: string) => ["media", projectId, mediaId, "detail"] as const,
   speakers: (projectId: string, mediaId: string) =>
     ["media", projectId, mediaId, "speakers"] as const,
 };
@@ -16,6 +17,13 @@ export const projectMediaQueryOptions = (projectId: string, filters: MediaFilter
     queryFn: ({ signal }) => mediaService.list(projectId, filters, { signal }),
     placeholderData: keepPreviousData,
     enabled: Boolean(projectId),
+  });
+
+export const mediaDetailQueryOptions = (projectId: string, mediaId: string) =>
+  queryOptions({
+    queryKey: MEDIA_QUERY_KEYS.detail(projectId, mediaId),
+    queryFn: ({ signal }) => mediaService.get(projectId, mediaId, { signal }),
+    enabled: Boolean(projectId && mediaId),
   });
 
 export const mediaSpeakersQueryOptions = (projectId: string, mediaId: string) =>
