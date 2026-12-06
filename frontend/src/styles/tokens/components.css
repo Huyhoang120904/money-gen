@@ -3,7 +3,7 @@
   --studio-sidebar-width: 256px;
   --studio-sidebar-collapsed-width: 72px;
   --studio-topbar-height: 60px;
-  --studio-content-max-width: 1200px;
+  --studio-content-max-width: 100%;
 
   --studio-card-radius: var(--p-radius-lg);
   --studio-card-padding: var(--p-space-5);

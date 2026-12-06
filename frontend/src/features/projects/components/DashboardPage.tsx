@@ -282,7 +282,7 @@ export function DashboardPage() {
               initialOpacity={0}
               opacity={1}
               transition={{ duration: 0.16, ease: STUDIO_EASE_OUT }}
-              className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3"
+              className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
             >
               {items.map((project) => (
                 <ProjectCard

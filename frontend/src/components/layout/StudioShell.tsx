@@ -502,7 +502,7 @@ export function StudioLayout() {
               : "lg:pl-[var(--studio-sidebar-width)]",
           )}
         >
-          <header className="sticky top-0 z-20 flex h-[var(--studio-topbar-height)] items-center justify-between gap-4 border-b border-border bg-[var(--studio-topbar-bg)] px-4 backdrop-blur-md sm:px-8">
+          <header className="sticky top-0 z-20 flex h-[var(--studio-topbar-height)] items-center justify-between gap-4 border-b border-border bg-[var(--studio-topbar-bg)] px-4 backdrop-blur-md sm:px-6">
             <div className="flex min-w-0 items-center gap-3">
               <Button
                 type="button"
@@ -614,7 +614,7 @@ export function StudioLayout() {
             </div>
           </header>
 
-          <main className="mx-auto w-full max-w-[var(--studio-content-max-width)] px-4 py-4 sm:px-6 sm:py-5">
+          <main className="w-full px-4 py-4 sm:px-6 sm:py-5">
             <PageReveal key={location.pathname}>
               <Outlet />
             </PageReveal>

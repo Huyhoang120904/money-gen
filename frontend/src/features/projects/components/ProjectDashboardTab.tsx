@@ -336,7 +336,7 @@ export function ProjectDashboardView({
             <h2 className="text-sm font-semibold text-foreground">
               Project đã sẵn sàng để bắt đầu
             </h2>
-            <p className="max-w-2xl text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Thêm video nguồn đầu tiên từ thư mục input hoặc nhập thông tin thủ công, sau đó kiểm
               tra profile xử lý để xếp hàng job phụ đề và lồng tiếng.
             </p>

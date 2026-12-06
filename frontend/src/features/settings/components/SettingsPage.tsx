@@ -83,157 +83,159 @@ function SettingsForm({ value }: { value: AppSettings }) {
   }
 
   return (
-    <form className="max-w-3xl space-y-5" onSubmit={handleSubmit}>
-      <section className="rounded-2xl border border-border bg-card p-6">
-        <div className="flex items-center gap-3 border-b border-border pb-4">
-          <span className="flex size-10 items-center justify-center rounded-xl border border-[var(--studio-accent-border)] bg-accent text-[var(--studio-accent-text)]">
-            <FolderInput className="size-5" />
-          </span>
-          <div>
-            <h2 className="text-base font-semibold text-foreground">Thư mục media trên máy</h2>
-            <p className="text-xs text-muted-foreground">
-              Đường dẫn tuyệt đối nằm trên máy đang chạy FastAPI backend.
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-5 space-y-4">
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
-              <label htmlFor="settings-input-dir" className="font-medium text-foreground">
-                Thư mục input
-              </label>
-              <span className="text-muted-foreground">Tuỳ chọn</span>
-            </div>
-            <Input
-              id="settings-input-dir"
-              value={inputDirectory}
-              onChange={(event) => setInputDirectory(event.target.value)}
-              placeholder="Ví dụ: D:\Videos\Input"
-              maxLength={2000}
-              className="font-mono text-xs"
-              aria-invalid={Boolean(inputErr)}
-            />
-            {inputErr ? (
-              <p role="alert" className="text-xs text-[var(--studio-danger-ink)]">
-                {inputErr}
-              </p>
-            ) : (
+    <form className="w-full space-y-4" onSubmit={handleSubmit}>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        <section className="rounded-xl border border-border bg-card p-4 sm:p-5">
+          <div className="flex items-center gap-3 border-b border-border pb-4">
+            <span className="flex size-10 items-center justify-center rounded-xl border border-[var(--studio-accent-border)] bg-accent text-[var(--studio-accent-text)]">
+              <FolderInput className="size-5" />
+            </span>
+            <div>
+              <h2 className="text-base font-semibold text-foreground">Thư mục media trên máy</h2>
               <p className="text-xs text-muted-foreground">
-                Cho phép duyệt và nhập nhanh video (.mp4, .mov, .mkv) ngay trong tab Media.
+                Đường dẫn tuyệt đối nằm trên máy đang chạy FastAPI backend.
               </p>
-            )}
+            </div>
           </div>
 
-          <div className="space-y-1.5">
-            <label
-              htmlFor="settings-output-dir"
-              className="block text-xs font-medium text-foreground"
-            >
-              Thư mục output
-            </label>
-            <div className="relative">
-              <FolderOutput
-                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden="true"
-              />
+          <div className="mt-4 space-y-4">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <label htmlFor="settings-input-dir" className="font-medium text-foreground">
+                  Thư mục input
+                </label>
+                <span className="text-muted-foreground">Tuỳ chọn</span>
+              </div>
               <Input
-                id="settings-output-dir"
-                value={outputDirectory}
-                onChange={(event) => setOutputDirectory(event.target.value)}
-                placeholder="D:\Dubbing\exports"
+                id="settings-input-dir"
+                value={inputDirectory}
+                onChange={(event) => setInputDirectory(event.target.value)}
+                placeholder="Ví dụ: D:\Videos\Input"
                 maxLength={2000}
-                required
-                className="pl-9 font-mono text-xs"
-                aria-invalid={Boolean(outputErr)}
+                className="font-mono text-xs"
+                aria-invalid={Boolean(inputErr)}
               />
+              {inputErr ? (
+                <p role="alert" className="text-xs text-[var(--studio-danger-ink)]">
+                  {inputErr}
+                </p>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  Cho phép duyệt và nhập nhanh video (.mp4, .mov, .mkv) ngay trong tab Media.
+                </p>
+              )}
             </div>
-            {outputErr ? (
-              <p role="alert" className="text-xs text-[var(--studio-danger-ink)]">
-                {outputErr}
-              </p>
-            ) : (
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="settings-output-dir"
+                className="block text-xs font-medium text-foreground"
+              >
+                Thư mục output
+              </label>
+              <div className="relative">
+                <FolderOutput
+                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <Input
+                  id="settings-output-dir"
+                  value={outputDirectory}
+                  onChange={(event) => setOutputDirectory(event.target.value)}
+                  placeholder="D:\Dubbing\exports"
+                  maxLength={2000}
+                  required
+                  className="pl-9 font-mono text-xs"
+                  aria-invalid={Boolean(outputErr)}
+                />
+              </div>
+              {outputErr ? (
+                <p role="alert" className="text-xs text-[var(--studio-danger-ink)]">
+                  {outputErr}
+                </p>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  Cần tồn tại và có quyền ghi. Các job đã tạo giữ nguyên thư mục output đã chốt lúc
+                  xếp hàng.
+                </p>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <section className="rounded-xl border border-border bg-card p-4 sm:p-5">
+          <div className="flex items-center gap-3 border-b border-border pb-4">
+            <span className="flex size-10 items-center justify-center rounded-xl border border-[var(--studio-cyan-border)] bg-[var(--studio-cyan-bg)] text-[var(--studio-cyan-ink)]">
+              <Cpu className="size-5" />
+            </span>
+            <div>
+              <h2 className="text-base font-semibold text-foreground">Thiết bị xử lý mặc định</h2>
               <p className="text-xs text-muted-foreground">
-                Cần tồn tại và có quyền ghi. Các job đã tạo giữ nguyên thư mục output đã chốt lúc
-                xếp hàng.
+                Áp dụng làm mặc định khi tạo job mới (có thể ghi đè theo từng job).
               </p>
-            )}
+            </div>
           </div>
-        </div>
-      </section>
 
-      <section className="rounded-2xl border border-border bg-card p-6">
-        <div className="flex items-center gap-3 border-b border-border pb-4">
-          <span className="flex size-10 items-center justify-center rounded-xl border border-[var(--studio-cyan-border)] bg-[var(--studio-cyan-bg)] text-[var(--studio-cyan-ink)]">
-            <Cpu className="size-5" />
-          </span>
-          <div>
-            <h2 className="text-base font-semibold text-foreground">Thiết bị xử lý mặc định</h2>
-            <p className="text-xs text-muted-foreground">
-              Áp dụng làm mặc định khi tạo job mới (có thể ghi đè theo từng job).
-            </p>
-          </div>
-        </div>
+          <div className="mt-4 grid gap-3">
+            <label className="flex items-center gap-3.5 rounded-xl border border-[var(--studio-accent-border)] bg-accent/40 p-4">
+              <input
+                type="radio"
+                name="default_profile"
+                value="cpu"
+                checked
+                readOnly
+                className="sr-only"
+              />
+              <span
+                aria-hidden="true"
+                className="flex size-4 shrink-0 items-center justify-center rounded-full border border-primary"
+              >
+                <span className="size-2 rounded-full bg-primary" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <strong className="block text-sm font-semibold text-foreground">CPU only</strong>
+                <span className="block text-xs text-muted-foreground">
+                  Chạy Faster-Whisper, dịch và VieNeu-TTS ONNX trên CPU của máy.
+                </span>
+              </span>
+              <span className="rounded-full border border-[var(--studio-ok-border)] bg-[var(--studio-ok-bg)] px-2.5 py-0.5 text-xs font-medium text-[var(--studio-ok-ink)]">
+                Sẵn sàng
+              </span>
+            </label>
 
-        <div className="mt-5 grid gap-3">
-          <label className="flex items-center gap-3.5 rounded-xl border border-[var(--studio-accent-border)] bg-accent/40 p-4">
-            <input
-              type="radio"
-              name="default_profile"
-              value="cpu"
-              checked
-              readOnly
-              className="sr-only"
-            />
-            <span
-              aria-hidden="true"
-              className="flex size-4 shrink-0 items-center justify-center rounded-full border border-primary"
+            <label
+              aria-disabled={!value.cuda_available}
+              className={cn(
+                "flex items-center gap-3.5 rounded-xl border border-border bg-[var(--studio-surface-inset)] p-4",
+                !value.cuda_available && "opacity-70",
+              )}
             >
-              <span className="size-2 rounded-full bg-primary" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <strong className="block text-sm font-semibold text-foreground">CPU only</strong>
-              <span className="block text-xs text-muted-foreground">
-                Chạy Faster-Whisper, dịch và VieNeu-TTS ONNX trên CPU của máy.
+              <input
+                type="radio"
+                name="default_profile"
+                value="cuda_8gb"
+                disabled={!value.cuda_available}
+                className="sr-only"
+              />
+              <span
+                aria-hidden="true"
+                className="flex size-4 shrink-0 items-center justify-center rounded-full border border-[var(--studio-border-strong)]"
+              />
+              <span className="min-w-0 flex-1">
+                <strong className="block text-sm font-semibold text-foreground">
+                  GPU NVIDIA · CUDA 8 GB
+                </strong>
+                <span className="block text-xs text-muted-foreground">
+                  {value.cuda_reason || "Backend chưa cài đặt và xác minh runtime CUDA."}
+                </span>
               </span>
-            </span>
-            <span className="rounded-full border border-[var(--studio-ok-border)] bg-[var(--studio-ok-bg)] px-2.5 py-0.5 text-xs font-medium text-[var(--studio-ok-ink)]">
-              Sẵn sàng
-            </span>
-          </label>
-
-          <label
-            aria-disabled={!value.cuda_available}
-            className={cn(
-              "flex items-center gap-3.5 rounded-xl border border-border bg-[var(--studio-surface-inset)] p-4",
-              !value.cuda_available && "opacity-70",
-            )}
-          >
-            <input
-              type="radio"
-              name="default_profile"
-              value="cuda_8gb"
-              disabled={!value.cuda_available}
-              className="sr-only"
-            />
-            <span
-              aria-hidden="true"
-              className="flex size-4 shrink-0 items-center justify-center rounded-full border border-[var(--studio-border-strong)]"
-            />
-            <span className="min-w-0 flex-1">
-              <strong className="block text-sm font-semibold text-foreground">
-                GPU NVIDIA · CUDA 8 GB
-              </strong>
-              <span className="block text-xs text-muted-foreground">
-                {value.cuda_reason || "Backend chưa cài đặt và xác minh runtime CUDA."}
+              <span className="rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                Chưa khả dụng
               </span>
-            </span>
-            <span className="rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
-              Chưa khả dụng
-            </span>
-          </label>
-        </div>
-      </section>
+            </label>
+          </div>
+        </section>
+      </div>
 
       {generalErr && (
         <div
@@ -281,25 +283,25 @@ export function SettingsPage() {
   const settingsQuery = useQuery(settingsQueryOptions());
 
   return (
-    <div className="space-y-6">
-      <header className="border-b border-border pb-5">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+    <div className="space-y-4">
+      <header className="border-b border-border pb-3">
+        <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
           Cài đặt hệ thống
         </h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">
+        <p className="mt-0.5 text-xs text-muted-foreground">
           Cấu hình thư mục đọc/xuất trên máy backend và thiết bị xử lý mặc định.
         </p>
       </header>
 
       {settingsQuery.isPending && (
-        <div className="max-w-3xl space-y-5" aria-busy="true">
-          <Skeleton className="h-64 w-full rounded-2xl" />
-          <Skeleton className="h-52 w-full rounded-2xl" />
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2" aria-busy="true">
+          <Skeleton className="h-60 w-full rounded-xl" />
+          <Skeleton className="h-60 w-full rounded-xl" />
         </div>
       )}
 
       {settingsQuery.isError && (
-        <div className="max-w-xl rounded-xl border border-[var(--studio-danger-border)] bg-card p-6">
+        <div className="w-full rounded-xl border border-[var(--studio-danger-border)] bg-card p-5">
           <h2 className="text-base font-semibold text-foreground">Không đọc được cài đặt</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {isApiError(settingsQuery.error)

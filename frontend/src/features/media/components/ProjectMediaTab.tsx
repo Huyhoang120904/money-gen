@@ -106,11 +106,11 @@ export function ProjectMediaTab() {
   const totalPages = mediaQuery.data?.total_pages ?? 0;
 
   return (
-    <PageReveal className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="relative min-w-56 flex-1 sm:max-w-xs">
+    <PageReveal className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="relative min-w-52 flex-1 sm:max-w-xs">
           <Search
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           />
           <Input
@@ -123,12 +123,13 @@ export function ProjectMediaTab() {
               setSearch(event.target.value);
               setPage(1);
             }}
-            className="h-9 pl-9"
+            className="h-8 pl-8 text-xs"
           />
         </div>
 
         <Button
           type="button"
+          size="sm"
           disabled={isArchived}
           onClick={() => {
             createMutation.reset();
@@ -139,7 +140,7 @@ export function ProjectMediaTab() {
           }}
           className="gap-1.5"
         >
-          <Plus className="size-4" />
+          <Plus className="size-3.5" />
           Thêm media
         </Button>
       </div>
@@ -181,7 +182,7 @@ export function ProjectMediaTab() {
           {items.map((item) => (
             <article
               key={item.id}
-              className="flex flex-wrap items-center justify-between gap-4 p-4 transition-colors hover:bg-[var(--studio-surface-hover)]"
+              className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-[var(--studio-surface-hover)]"
             >
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
@@ -205,7 +206,7 @@ export function ProjectMediaTab() {
                     <span className="font-mono">{formatBytes(item.byte_size)}</span>
                   )}
                   {item.source_filename && (
-                    <span className="max-w-64 truncate font-mono">{item.source_filename}</span>
+                    <span className="max-w-md truncate font-mono">{item.source_filename}</span>
                   )}
                   <span>Thêm {formatShortDateVi(item.created_at)}</span>
                 </div>

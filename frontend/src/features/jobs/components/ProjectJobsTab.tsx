@@ -105,8 +105,8 @@ export function ProjectJobsTab() {
   const totalPages = jobsQuery.data?.total_pages ?? 0;
 
   return (
-    <PageReveal className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <PageReveal className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-2">
           <select
             aria-label="Lọc theo trạng thái job"
@@ -115,7 +115,7 @@ export function ProjectJobsTab() {
               setStatusFilter(event.target.value as JobStatus | "");
               setPage(1);
             }}
-            className="h-9 rounded-lg border border-border bg-card px-3 text-xs text-foreground"
+            className="h-8 rounded-lg border border-border bg-card px-2.5 text-xs text-foreground"
           >
             <option value="">Tất cả trạng thái</option>
             <option value="queued">Đang chờ</option>
@@ -132,6 +132,7 @@ export function ProjectJobsTab() {
 
         <Button
           type="button"
+          size="sm"
           disabled={Boolean(project.archived_at) || mediaList.length === 0}
           onClick={() => {
             setEnqueueSession((s) => s + 1);
@@ -139,7 +140,7 @@ export function ProjectJobsTab() {
           }}
           className="gap-1.5"
         >
-          <Plus className="size-4" />
+          <Plus className="size-3.5" />
           Tạo job mới
         </Button>
       </div>
@@ -166,13 +167,13 @@ export function ProjectJobsTab() {
           <table className="w-full min-w-[680px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-border bg-[var(--studio-surface-inset)] text-xs font-semibold text-muted-foreground">
-                <th className="px-4 py-3">Job</th>
-                <th className="px-4 py-3">Video nguồn</th>
-                <th className="px-4 py-3">Chế độ</th>
-                <th className="px-4 py-3">Phần cứng</th>
-                <th className="px-4 py-3">Trạng thái</th>
-                <th className="px-4 py-3">Tạo lúc</th>
-                <th className="px-4 py-3 text-right">Thao tác</th>
+                <th className="px-3.5 py-2.5">Job</th>
+                <th className="px-3.5 py-2.5">Video nguồn</th>
+                <th className="px-3.5 py-2.5">Chế độ</th>
+                <th className="px-3.5 py-2.5">Phần cứng</th>
+                <th className="px-3.5 py-2.5">Trạng thái</th>
+                <th className="px-3.5 py-2.5">Tạo lúc</th>
+                <th className="px-3.5 py-2.5 text-right">Thao tác</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -185,19 +186,19 @@ export function ProjectJobsTab() {
                     key={job.id}
                     className="transition-colors hover:bg-[var(--studio-surface-hover)]"
                   >
-                    <td className="px-4 py-3 font-mono text-xs font-semibold text-foreground tabular-nums">
+                    <td className="px-3.5 py-2.5 font-mono text-xs font-semibold text-foreground tabular-nums">
                       #{job.id}
                     </td>
-                    <td className="max-w-60 truncate px-4 py-3 font-medium text-foreground">
+                    <td className="max-w-sm truncate px-3.5 py-2.5 font-medium text-foreground">
                       {mediaItem?.name ?? `Media #${job.media_id}`}
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
+                    <td className="px-3.5 py-2.5 font-mono text-xs text-muted-foreground">
                       {job.mode}
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
+                    <td className="px-3.5 py-2.5 font-mono text-xs text-muted-foreground">
                       {job.profile}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-3.5 py-2.5">
                       <span
                         className={cn(
                           "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium",
@@ -207,10 +208,10 @@ export function ProjectJobsTab() {
                         {badge.label}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-xs text-muted-foreground tabular-nums">
+                    <td className="px-3.5 py-2.5 text-xs text-muted-foreground tabular-nums">
                       {formatShortDateVi(job.created_at)}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-3.5 py-2.5 text-right">
                       {canCancel ? (
                         <Button
                           type="button"

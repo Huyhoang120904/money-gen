@@ -164,7 +164,7 @@ export function MediaSpeakersPage() {
       <div className="space-y-6" aria-busy="true">
         <Skeleton className="h-5 w-44" />
         <Skeleton className="h-12 w-80" />
-        <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+        <div className="grid gap-4 lg:grid-cols-[1fr_360px] xl:grid-cols-[1fr_400px]">
           <Skeleton className="h-72 rounded-xl" />
           <Skeleton className="h-72 rounded-xl" />
         </div>
@@ -207,9 +207,9 @@ export function MediaSpeakersPage() {
     : allSpeakers;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
-        <div className="min-w-0 space-y-2">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-3">
+        <div className="min-w-0 space-y-1.5">
           <Link
             to={mediaListPath}
             className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
@@ -218,7 +218,7 @@ export function MediaSpeakersPage() {
             Quay lại Media &amp; Nguồn
           </Link>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+            <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
               Người nói &middot; {media.name}
             </h1>
             {readOnly && (
@@ -247,16 +247,16 @@ export function MediaSpeakersPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_340px]">
-        <section aria-labelledby="speakers-list-heading" className="min-w-0 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_360px] xl:grid-cols-[1fr_400px]">
+        <section aria-labelledby="speakers-list-heading" className="min-w-0 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
             <h2 id="speakers-list-heading" className="text-base font-semibold text-foreground">
               Danh sách nhãn người nói
             </h2>
             {allSpeakers.length > 0 && (
               <div className="relative min-w-52 flex-1 sm:max-w-xs">
                 <Search
-                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                  className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
                   aria-hidden="true"
                 />
                 <Input
@@ -266,7 +266,7 @@ export function MediaSpeakersPage() {
                   placeholder="Tìm nhãn, tên hoặc giọng… (Ctrl+K)"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  className="h-9 pl-9"
+                  className="h-8 pl-8 text-xs"
                 />
               </div>
             )}

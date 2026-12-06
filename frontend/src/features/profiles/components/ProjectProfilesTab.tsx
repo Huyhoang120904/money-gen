@@ -258,8 +258,8 @@ export function ProjectProfilesTab() {
   const items = profilesQuery.data ?? [];
 
   return (
-    <PageReveal className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <PageReveal className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
         <Highlight
           mode="parent"
           controlledItems
@@ -269,7 +269,7 @@ export function ProjectProfilesTab() {
           transition={STUDIO_SPRING}
           className="rounded-md bg-card"
         >
-          <div className="inline-flex h-9 rounded-lg border border-border bg-[var(--studio-surface-inset)] p-0.5">
+          <div className="inline-flex h-8 rounded-lg border border-border bg-[var(--studio-surface-inset)] p-0.5">
             <HighlightItem value="active" asChild>
               <button
                 type="button"
@@ -305,6 +305,7 @@ export function ProjectProfilesTab() {
 
         <Button
           type="button"
+          size="sm"
           disabled={isProjectArchived}
           onClick={() => {
             createProfile.reset();
@@ -315,13 +316,14 @@ export function ProjectProfilesTab() {
           }}
           className="gap-1.5"
         >
-          <Plus className="size-4" />
+          <Plus className="size-3.5" />
           Thêm profile
         </Button>
       </div>
 
       {profilesQuery.isPending && (
-        <div className="grid gap-3 md:grid-cols-2" aria-busy="true">
+        <div className="grid gap-3.5 md:grid-cols-2 xl:grid-cols-3" aria-busy="true">
+          <Skeleton className="h-32 rounded-xl" />
           <Skeleton className="h-32 rounded-xl" />
           <Skeleton className="h-32 rounded-xl" />
         </div>
@@ -340,7 +342,7 @@ export function ProjectProfilesTab() {
       )}
 
       {profilesQuery.isSuccess && items.length > 0 && (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-3.5 md:grid-cols-2 xl:grid-cols-3">
           {items.map((item) => {
             const voiceId =
               typeof item.options_json?.default_voice_id === "string"
@@ -349,7 +351,7 @@ export function ProjectProfilesTab() {
             return (
               <article
                 key={item.id}
-                className="flex flex-col justify-between rounded-xl border border-border bg-card p-5"
+                className="flex flex-col justify-between rounded-xl border border-border bg-card p-4"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">

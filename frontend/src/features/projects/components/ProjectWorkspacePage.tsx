@@ -136,7 +136,7 @@ export function ProjectWorkspacePage() {
                 {isArchived ? "Đã lưu trữ" : "Đang hoạt động"}
               </span>
             </div>
-            <p className="line-clamp-1 max-w-3xl text-xs text-muted-foreground">
+            <p className="line-clamp-1 text-xs text-muted-foreground">
               {project.description || "Chưa có mô tả cho không gian project này."}
             </p>
           </div>
