@@ -101,3 +101,38 @@ async def test_layered_api_to_repository_roundtrip(db_session: AsyncSession) -> 
         get_res = await client.get(f"/test-projects/{created['id']}")
         assert get_res.status_code == status.HTTP_200_OK
         assert get_res.json()["slug"] == "api-layer-project"
+
+
+async def test_cors_allows_direct_frontend_origin_and_exposes_studio_headers(
+    api_client: AsyncClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def _healthy() -> tuple[bool, str | None]:
+        return True, None
+
+    monkeypatch.setattr(db_manager, "check_health", _healthy)
+
+    preflight = await api_client.options(
+        "/api/health",
+        headers={
+            "Origin": "http://localhost:5173",
+            "Access-Control-Request-Method": "PATCH",
+            "Access-Control-Request-Headers": "If-Match, Idempotency-Key, X-Request-Id",
+        },
+    )
+    assert preflight.status_code == status.HTTP_200_OK
+    assert preflight.headers.get("access-control-allow-origin") == "http://localhost:5173"
+    assert preflight.headers.get("access-control-allow-credentials") == "true"
+
+    direct_get = await api_client.get(
+        "/api/health",
+        headers={"Origin": "http://localhost:5173"},
+    )
+    assert direct_get.status_code == status.HTTP_200_OK
+    assert direct_get.headers.get("access-control-allow-origin") == "http://localhost:5173"
+    exposed = {
+        h.strip().lower()
+        for h in direct_get.headers.get("access-control-expose-headers", "").split(",")
+        if h.strip()
+    }
+    assert {"x-request-id", "x-process-time-ms", "etag"}.issubset(exposed)

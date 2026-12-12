@@ -1,15 +1,15 @@
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from app.schemas.common import AppBaseSchema
 
 
-class HealthResponse(BaseModel):
+class HealthResponse(AppBaseSchema):
     """Health check response schema."""
-
-    model_config = ConfigDict(extra="forbid")
 
     status: Literal["ok"]
     service: str
     environment: str
     database: Literal["connected", "disconnected"]
     detail: str | None = None
+    scheduler: Literal["running", "stopped", "disabled"] = "disabled"
+    pool: dict[str, int | str | None] | None = None

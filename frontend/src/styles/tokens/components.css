@@ -1,0 +1,16 @@
+/* Layer 3: Component Design Tokens */
+:root {
+  --studio-sidebar-width: 256px;
+  --studio-sidebar-collapsed-width: 72px;
+  --studio-topbar-height: 60px;
+  --studio-content-max-width: 100%;
+
+  --studio-card-radius: var(--p-radius-lg);
+  --studio-card-padding: var(--p-space-5);
+
+  --studio-control-height: 2.375rem;
+  --studio-control-height-lg: 2.625rem;
+  --studio-control-radius: var(--p-radius-md);
+
+  --studio-focus-ring: 0 0 0 2px var(--background), 0 0 0 4px var(--ring);
+}

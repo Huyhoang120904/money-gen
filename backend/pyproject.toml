@@ -6,11 +6,12 @@ requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115.0",
     "uvicorn[standard]>=0.32.0",
-    "pydantic>=2.9.0",
+    "pydantic>=2.14.0",
     "pydantic-settings>=2.6.0",
     "asyncpg>=0.30.0",
     "sqlalchemy[asyncio]>=2.0.36",
     "alembic>=1.14.0",
+    "apscheduler>=3.10.4,<4",
 ]
 
 [tool.uv]
@@ -66,6 +67,10 @@ warn_redundant_casts = true
 warn_unused_ignores = true
 strict_equality = true
 exclude = ["^alembic/versions/"]
+
+[[tool.mypy.overrides]]
+module = ["apscheduler.*"]
+ignore_missing_imports = true
 
 [tool.pydantic-mypy]
 init_forbid_extra = true

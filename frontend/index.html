@@ -1,10 +1,33 @@
 <!doctype html>
-<html lang="en">
+<html lang="vi" data-theme="dark" class="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dubbing V2</title>
+    <title>Dubbing Studio · Local Video Localization</title>
+    <meta
+      name="description"
+      content="Local Windows studio for organizing Chinese-to-Vietnamese dubbing projects, immutable media sources, speaker registries, and timeline-synced processing profiles."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Dubbing Studio · Local Video Localization" />
+    <meta
+      property="og:description"
+      content="Phụ đề &amp; Lồng tiếng Trung → Việt chuẩn timeline, chạy local trên Windows với PostgreSQL."
+    />
+    <meta property="og:image" content="/og-banner.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="/og-banner.png" />
+    <script>
+      try {
+        var savedTheme = localStorage.getItem("dubbing-studio-theme");
+        var isLight = savedTheme === "light";
+        document.documentElement.setAttribute("data-theme", isLight ? "light" : "dark");
+        document.documentElement.classList.toggle("dark", !isLight);
+        var collapsed = localStorage.getItem("dubbing-studio-sidebar-collapsed") === "1";
+        document.documentElement.setAttribute("data-sidebar", collapsed ? "collapsed" : "expanded");
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

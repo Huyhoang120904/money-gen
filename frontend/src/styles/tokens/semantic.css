@@ -1,0 +1,160 @@
+/* Layer 2: Semantic Design Tokens (Dark-first Studio + Light Studio toggle) */
+:root,
+.dark {
+  color-scheme: dark;
+
+  /* Core shadcn / Tailwind semantic slots */
+  --background: var(--p-obsidian-950);
+  --foreground: var(--p-obsidian-50);
+  --card: var(--p-obsidian-850);
+  --card-foreground: var(--p-obsidian-50);
+  --popover: var(--p-obsidian-800);
+  --popover-foreground: var(--p-obsidian-50);
+  --primary: var(--p-indigo-600);
+  --primary-foreground: var(--p-slate-0);
+  --secondary: var(--p-obsidian-800);
+  --secondary-foreground: var(--p-obsidian-50);
+  --muted: var(--p-obsidian-800);
+  --muted-foreground: var(--p-obsidian-400);
+  --accent: var(--p-indigo-950);
+  --accent-foreground: var(--p-indigo-200);
+  --destructive: var(--p-rose-600);
+  --border: var(--p-obsidian-700);
+  --input: var(--p-obsidian-700);
+  --ring: var(--p-indigo-400);
+  --radius: var(--p-radius-md);
+
+  /* Sidebar slots */
+  --sidebar: var(--p-obsidian-900);
+  --sidebar-foreground: var(--p-obsidian-50);
+  --sidebar-primary: var(--p-indigo-600);
+  --sidebar-primary-foreground: var(--p-slate-0);
+  --sidebar-accent: var(--p-obsidian-800);
+  --sidebar-accent-foreground: var(--p-indigo-200);
+  --sidebar-border: var(--p-obsidian-700);
+  --sidebar-ring: var(--p-indigo-400);
+
+  /* Chart / telemetry slots */
+  --chart-1: var(--p-indigo-400);
+  --chart-2: var(--p-cyan-400);
+  --chart-3: var(--p-emerald-400);
+  --chart-4: var(--p-amber-400);
+  --chart-5: var(--p-rose-400);
+
+  /* Studio Semantic Extensions */
+  --studio-surface-raised: var(--p-obsidian-800);
+  --studio-surface-hover: var(--p-obsidian-750);
+  --studio-surface-inset: #111116;
+  --studio-topbar-bg: rgb(9 9 11 / 0.88);
+  --studio-border-strong: var(--p-obsidian-600);
+  --studio-text-secondary: var(--p-obsidian-200);
+  --studio-text-muted: var(--p-obsidian-450);
+
+  --studio-accent-text: var(--p-indigo-300);
+  --studio-accent-border: var(--p-indigo-900);
+  --studio-accent-hover: #5b53ee;
+
+  --studio-cyan-bg: var(--p-cyan-950);
+  --studio-cyan-border: var(--p-cyan-800);
+  --studio-cyan-ink: var(--p-cyan-300);
+  --studio-cyan-signal: var(--p-cyan-400);
+
+  --studio-ok-bg: var(--p-emerald-950);
+  --studio-ok-border: var(--p-emerald-900);
+  --studio-ok-ink: var(--p-emerald-300);
+  --studio-ok-dot: var(--p-emerald-400);
+
+  --studio-warn-bg: var(--p-amber-950);
+  --studio-warn-border: var(--p-amber-900);
+  --studio-warn-ink: var(--p-amber-300);
+
+  --studio-danger-bg: var(--p-rose-950);
+  --studio-danger-border: var(--p-rose-900);
+  --studio-danger-ink: var(--p-rose-300);
+
+  --studio-logo-indigo: var(--p-indigo-400);
+  --studio-logo-cyan: var(--p-cyan-400);
+  --studio-logo-tile: #171824;
+  --studio-logo-tile-border: #323554;
+
+  --studio-shadow-dialog: 0 24px 72px rgb(0 0 0 / 0.7);
+  --studio-shadow-float: 0 12px 32px rgb(0 0 0 / 0.52);
+  --studio-backdrop: rgb(5 5 9 / 0.78);
+}
+
+:root:not(.dark) {
+  color-scheme: light;
+
+  --background: var(--p-slate-100);
+  --foreground: var(--p-slate-950);
+  --card: var(--p-slate-0);
+  --card-foreground: var(--p-slate-950);
+  --popover: var(--p-slate-0);
+  --popover-foreground: var(--p-slate-950);
+  --primary: var(--p-indigo-600);
+  --primary-foreground: var(--p-slate-0);
+  --secondary: var(--p-slate-100);
+  --secondary-foreground: var(--p-slate-950);
+  --muted: var(--p-slate-150);
+  --muted-foreground: var(--p-slate-600);
+  --accent: #eef2ff;
+  --accent-foreground: #3730a3;
+  --destructive: var(--p-rose-600);
+  --border: var(--p-slate-200);
+  --input: var(--p-slate-300);
+  --ring: var(--p-indigo-600);
+
+  --sidebar: var(--p-slate-50);
+  --sidebar-foreground: var(--p-slate-950);
+  --sidebar-primary: var(--p-indigo-600);
+  --sidebar-primary-foreground: var(--p-slate-0);
+  --sidebar-accent: #eef2ff;
+  --sidebar-accent-foreground: #3730a3;
+  --sidebar-border: var(--p-slate-200);
+  --sidebar-ring: var(--p-indigo-600);
+
+  --chart-1: var(--p-indigo-600);
+  --chart-2: var(--p-cyan-700);
+  --chart-3: var(--p-emerald-700);
+  --chart-4: var(--p-amber-700);
+  --chart-5: var(--p-rose-600);
+
+  --studio-surface-raised: var(--p-slate-100);
+  --studio-surface-hover: var(--p-slate-150);
+  --studio-surface-inset: #f8f8fb;
+  --studio-topbar-bg: rgb(250 250 252 / 0.92);
+  --studio-border-strong: var(--p-slate-300);
+  --studio-text-secondary: var(--p-slate-700);
+  --studio-text-muted: var(--p-slate-550);
+
+  --studio-accent-text: var(--p-indigo-700);
+  --studio-accent-border: var(--p-indigo-200);
+  --studio-accent-hover: var(--p-indigo-700);
+
+  --studio-cyan-bg: var(--p-cyan-50);
+  --studio-cyan-border: var(--p-cyan-200);
+  --studio-cyan-ink: var(--p-cyan-700);
+  --studio-cyan-signal: var(--p-cyan-700);
+
+  --studio-ok-bg: var(--p-emerald-50);
+  --studio-ok-border: #a7f3d0;
+  --studio-ok-ink: var(--p-emerald-700);
+  --studio-ok-dot: var(--p-emerald-700);
+
+  --studio-warn-bg: var(--p-amber-50);
+  --studio-warn-border: #fde68a;
+  --studio-warn-ink: #92400e;
+
+  --studio-danger-bg: var(--p-rose-50);
+  --studio-danger-border: #fecdd3;
+  --studio-danger-ink: #be123c;
+
+  --studio-logo-indigo: var(--p-indigo-600);
+  --studio-logo-cyan: var(--p-cyan-500);
+  --studio-logo-tile: var(--p-slate-0);
+  --studio-logo-tile-border: var(--p-slate-300);
+
+  --studio-shadow-dialog: 0 24px 64px rgb(15 15 24 / 0.22);
+  --studio-shadow-float: 0 10px 28px rgb(15 15 24 / 0.12);
+  --studio-backdrop: rgb(15 15 24 / 0.42);
+}

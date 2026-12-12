@@ -179,6 +179,45 @@ jobs:
         id: alembic
         run: uv run alembic heads
 
+      - name: Apply project migration and check schema
+        id: migration
+        run: |
+          uv run alembic upgrade head
+          uv run alembic check
+          uv run python - <<'PY'
+          import asyncio
+          import os
+          import asyncpg
+
+          async def main():
+              url = os.environ["TEST_DATABASE_URL"].replace("+asyncpg", "")
+              connection = await asyncpg.connect(url)
+              await connection.execute(
+                  "INSERT INTO dubbing.projects (name) VALUES ($1)", "__migration_data_check__"
+              )
+              await connection.close()
+
+          asyncio.run(main())
+          PY
+          uv run alembic upgrade head
+          uv run python - <<'PY'
+          import asyncio
+          import os
+          import asyncpg
+
+          async def main():
+              url = os.environ["TEST_DATABASE_URL"].replace("+asyncpg", "")
+              connection = await asyncpg.connect(url)
+              row = await connection.fetchrow(
+                  "SELECT id FROM dubbing.projects WHERE name = $1", "__migration_data_check__"
+              )
+              assert row is not None, "Reapplying Alembic lost the existing project"
+              await connection.execute("DELETE FROM dubbing.projects WHERE id = $1", row["id"])
+              await connection.close()
+
+          asyncio.run(main())
+          PY
+
       - name: Run repository layer tests (PostgreSQL 16)
         id: repo_pg
         run: uv run pytest -m repository -vv -rA
@@ -200,6 +239,7 @@ jobs:
             echo "| --- | --- |"
             echo "| PostgreSQL ping | \`${{ steps.pg_ping.outcome }}\` |"
             echo "| Alembic heads | \`${{ steps.alembic.outcome }}\` |"
+            echo "| Project migration and repeat upgrade | \`${{ steps.migration.outcome }}\` |"
             echo "| Repository | \`${{ steps.repo_pg.outcome }}\` |"
             echo "| Service | \`${{ steps.service_pg.outcome }}\` |"
             echo "| API | \`${{ steps.api_pg.outcome }}\` |"

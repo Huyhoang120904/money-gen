@@ -7,13 +7,14 @@ import axios, {
 import { normalizeApiError } from "@/lib/api/error";
 
 const DEFAULT_TIMEOUT_MS = 15_000;
+export const DEFAULT_API_BASE_URL = "http://127.0.0.1:8000/api";
 
-export function resolveApiBaseUrl(): string {
-  const configured = import.meta.env?.VITE_API_BASE_URL;
-  if (typeof configured === "string" && configured.trim().length > 0) {
-    return configured.trim().replace(/\/+$/, "");
+export function resolveApiBaseUrl(configured?: string): string {
+  const candidate = configured ?? import.meta.env?.VITE_API_BASE_URL;
+  if (typeof candidate === "string" && candidate.trim().length > 0) {
+    return candidate.trim().replace(/\/+$/, "");
   }
-  return "/api";
+  return DEFAULT_API_BASE_URL;
 }
 
 function createRequestId(): string {
